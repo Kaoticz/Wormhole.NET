@@ -1,0 +1,62 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Wormhole.NET", "Wormhole.NET\Wormhole.NET.csproj", "{00E28B89-C19E-452B-9311-C36E953F7B03}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Wormhole.NET.Cli", "Wormhole.NET.Cli\Wormhole.NET.Cli.csproj", "{1B8F458B-B18D-468E-9C91-24E8E93E8BA4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Wormhole.NET.Tests", "Wormhole.NET.Tests\Wormhole.NET.Tests.csproj", "{8A3CE144-0A2E-4886-9B59-72D9FC1B6615}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|Any CPU = Release|Any CPU
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{00E28B89-C19E-452B-9311-C36E953F7B03}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{00E28B89-C19E-452B-9311-C36E953F7B03}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{00E28B89-C19E-452B-9311-C36E953F7B03}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{00E28B89-C19E-452B-9311-C36E953F7B03}.Debug|x64.Build.0 = Debug|Any CPU
+		{00E28B89-C19E-452B-9311-C36E953F7B03}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{00E28B89-C19E-452B-9311-C36E953F7B03}.Debug|x86.Build.0 = Debug|Any CPU
+		{00E28B89-C19E-452B-9311-C36E953F7B03}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{00E28B89-C19E-452B-9311-C36E953F7B03}.Release|Any CPU.Build.0 = Release|Any CPU
+		{00E28B89-C19E-452B-9311-C36E953F7B03}.Release|x64.ActiveCfg = Release|Any CPU
+		{00E28B89-C19E-452B-9311-C36E953F7B03}.Release|x64.Build.0 = Release|Any CPU
+		{00E28B89-C19E-452B-9311-C36E953F7B03}.Release|x86.ActiveCfg = Release|Any CPU
+		{00E28B89-C19E-452B-9311-C36E953F7B03}.Release|x86.Build.0 = Release|Any CPU
+		{1B8F458B-B18D-468E-9C91-24E8E93E8BA4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1B8F458B-B18D-468E-9C91-24E8E93E8BA4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1B8F458B-B18D-468E-9C91-24E8E93E8BA4}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{1B8F458B-B18D-468E-9C91-24E8E93E8BA4}.Debug|x64.Build.0 = Debug|Any CPU
+		{1B8F458B-B18D-468E-9C91-24E8E93E8BA4}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{1B8F458B-B18D-468E-9C91-24E8E93E8BA4}.Debug|x86.Build.0 = Debug|Any CPU
+		{1B8F458B-B18D-468E-9C91-24E8E93E8BA4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1B8F458B-B18D-468E-9C91-24E8E93E8BA4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1B8F458B-B18D-468E-9C91-24E8E93E8BA4}.Release|x64.ActiveCfg = Release|Any CPU
+		{1B8F458B-B18D-468E-9C91-24E8E93E8BA4}.Release|x64.Build.0 = Release|Any CPU
+		{1B8F458B-B18D-468E-9C91-24E8E93E8BA4}.Release|x86.ActiveCfg = Release|Any CPU
+		{1B8F458B-B18D-468E-9C91-24E8E93E8BA4}.Release|x86.Build.0 = Release|Any CPU
+		{8A3CE144-0A2E-4886-9B59-72D9FC1B6615}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8A3CE144-0A2E-4886-9B59-72D9FC1B6615}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8A3CE144-0A2E-4886-9B59-72D9FC1B6615}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{8A3CE144-0A2E-4886-9B59-72D9FC1B6615}.Debug|x64.Build.0 = Debug|Any CPU
+		{8A3CE144-0A2E-4886-9B59-72D9FC1B6615}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{8A3CE144-0A2E-4886-9B59-72D9FC1B6615}.Debug|x86.Build.0 = Debug|Any CPU
+		{8A3CE144-0A2E-4886-9B59-72D9FC1B6615}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8A3CE144-0A2E-4886-9B59-72D9FC1B6615}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8A3CE144-0A2E-4886-9B59-72D9FC1B6615}.Release|x64.ActiveCfg = Release|Any CPU
+		{8A3CE144-0A2E-4886-9B59-72D9FC1B6615}.Release|x64.Build.0 = Release|Any CPU
+		{8A3CE144-0A2E-4886-9B59-72D9FC1B6615}.Release|x86.ActiveCfg = Release|Any CPU
+		{8A3CE144-0A2E-4886-9B59-72D9FC1B6615}.Release|x86.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

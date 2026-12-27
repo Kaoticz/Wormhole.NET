@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Wormhole.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="TUnit" Version="1.95.10" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Wormhole.NET/Wormhole.NET.csproj" />
+    <ProjectReference Include="../Wormhole.NET.Cli/Wormhole.NET.Cli.csproj" />
+  </ItemGroup>
+</Project>
