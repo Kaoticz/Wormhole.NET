@@ -170,9 +170,10 @@ Command `wormhole`, which clashes with magic-wormhole if both are installed. `<r
 | `wormhole expire <room> [--expires ...] [--downloads ...] [--yes]` | Change the expiry of an owned room |
 | `wormhole download <room> [--file <glob>]... [--output <dir>] [--overwrite]` | Download all files, or only those matching |
 | `wormhole delete <room> [--yes]` | Delete the room for everyone |
+| `wormhole forget <room>\|--all [--yes]` | Remove rooms from the upload history without deleting them from Wormhole |
 
 - Every command accepts `--json`. Results go to stdout; progress and errors go to stderr.
-- `delete` asks for confirmation. When there is no terminal it requires `--yes`.
+- `delete` and `forget` ask for confirmation. When there is no terminal they require `--yes`.
 - With `--no-history`, the link cannot be looked up later and the expiry cannot be changed from the CLI.
 
 | Exit code | Meaning |

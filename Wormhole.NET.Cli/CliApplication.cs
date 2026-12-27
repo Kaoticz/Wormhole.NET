@@ -27,7 +27,8 @@ internal static class CliApplication
             InfoCommand.Create(services),
             ExpireCommand.Create(services),
             DownloadCommand.Create(services),
-            DeleteCommand.Create(services)
+            DeleteCommand.Create(services),
+            ForgetCommand.Create(services)
         };
 
         // By default an argument that starts with '@' is replaced by the contents of that file.

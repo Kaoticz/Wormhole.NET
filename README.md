@@ -42,12 +42,16 @@ wormhole list
 wormhole link <room>
 wormhole expire <room> --expires 24h --downloads 100
 wormhole delete <room>
+
+# Remove rooms from the upload history only. They stay on Wormhole until they expire.
+wormhole forget <room>
+wormhole forget --all
 ```
 
 - `--expires` takes `1h`, `2h`, `6h`, `12h` or `24h`, and `--downloads` takes `1`, `5`, `10`, `20`, `50` or `100`. The defaults are `24h` and `100`.
 - In `--file`, `*` stands for any text and `?` for any character. A pattern without `/` is compared with the file name alone, in any folder.
 - Every command accepts `--json`. Results go to the standard output, and progress and errors to the standard error.
-- `delete` asks for confirmation, and so does `expire` when the new expiry has already been reached. Use `--yes` to skip the question, which is required when there is no terminal.
+- `delete` and `forget` ask for confirmation, and so does `expire` when the new expiry has already been reached. Use `--yes` to skip the question, which is required when there is no terminal.
 
 | Exit code | Meaning |
 |---|---|
@@ -65,7 +69,7 @@ The tool keeps the rooms you upload in a file, which is the only way to recover 
 - Linux: `$XDG_STATE_HOME/wormhole-net/history.json`, by default in `~/.local/state`
 - macOS and Windows: `wormhole-net/history.json` in your local application data folder
 
-**The file holds secret keys in plain text.** On Linux and macOS only you can read it. Expired rooms are removed the next time it is read. Use `upload --no-history` to keep a room out of it.
+**The file holds secret keys in plain text.** On Linux and macOS only you can read it. Expired rooms are removed the next time it is read. Use `upload --no-history` to keep a room out of it, and `forget` to remove rooms from it.
 
 ## Library
 

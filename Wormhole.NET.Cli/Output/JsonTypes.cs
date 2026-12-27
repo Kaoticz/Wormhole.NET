@@ -66,6 +66,12 @@ internal sealed record DownloadedFileJson(string Path, long Size, string LocalPa
 internal sealed record DeletedJson(string RoomId, bool Deleted);
 
 /// <summary>
+/// The rooms removed from the upload history, as written by <c>forget</c>.
+/// </summary>
+/// <param name="Forgotten">The IDs of the rooms.</param>
+internal sealed record ForgottenJson(IReadOnlyList<string> Forgotten);
+
+/// <summary>
 /// Writes the JSON results.
 /// </summary>
 [JsonSourceGenerationOptions(
@@ -80,4 +86,5 @@ internal sealed record DeletedJson(string RoomId, bool Deleted);
 [JsonSerializable(typeof(ExpiryJson))]
 [JsonSerializable(typeof(IReadOnlyList<DownloadedFileJson>))]
 [JsonSerializable(typeof(DeletedJson))]
+[JsonSerializable(typeof(ForgottenJson))]
 internal sealed partial class CliJsonContext : JsonSerializerContext;

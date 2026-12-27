@@ -208,6 +208,43 @@ public sealed class CliTests : IDisposable
     }
 
     /// <summary>
+    /// Forgets one room after a confirmation, without contacting Wormhole.
+    /// </summary>
+    [Test]
+    public async Task ForgetRemovesOneRoom()
+    {
+        await _history.SaveAsync(_client.Room);
+        await _history.SaveAsync(TestData.CreateRoom("other"));
+
+        await Assert.That(await RunAsync("forget", "Ab3")).IsEqualTo(2);
+        await Assert.That(await RunWithAnswerAsync("n", "forget", "Ab3")).IsEqualTo(0);
+        await Assert.That(await _history.FindAsync("Ab3")).IsNotNull();
+
+        await Assert.That(await RunWithAnswerAsync("y", "forget", "Ab3")).IsEqualTo(0);
+        await Assert.That(await _history.FindAsync("Ab3")).IsNull();
+        await Assert.That(await _history.FindAsync("other")).IsNotNull();
+        await Assert.That(_client.Calls).IsEmpty();
+    }
+
+    /// <summary>
+    /// Forgets every room, and accepts a history that is already empty.
+    /// </summary>
+    [Test]
+    public async Task ForgetAllEmptiesHistory()
+    {
+        await _history.SaveAsync(_client.Room);
+        await _history.SaveAsync(TestData.CreateRoom("other"));
+
+        await Assert.That(await RunAsync("forget", "--all")).IsEqualTo(2);
+        await Assert.That(await _history.ListAsync()).Count().IsEqualTo(2);
+
+        await Assert.That(await RunAsync("forget", "--all", "--yes")).IsEqualTo(0);
+        await Assert.That(await _history.ListAsync()).IsEmpty();
+        await Assert.That(await RunAsync("forget", "--all")).IsEqualTo(0);
+        await Assert.That(_client.Calls).IsEmpty();
+    }
+
+    /// <summary>
     /// Writes valid JSON from every command.
     /// </summary>
     /// <param name="arguments">The arguments, separated by spaces.</param>
@@ -220,6 +257,7 @@ public sealed class CliTests : IDisposable
     [Arguments("expire Ab3 --downloads 5", "downloadLimit")]
     [Arguments("download Ab3", "localPath")]
     [Arguments("delete Ab3 --yes", "deleted")]
+    [Arguments("forget Ab3 --yes", "forgotten")]
     public async Task CommandsWriteJson(string arguments, string property)
     {
         await _history.SaveAsync(_client.Room);
@@ -252,6 +290,8 @@ public sealed class CliTests : IDisposable
     [Arguments("upload FILE --expires 3h")]
     [Arguments("upload FILE --downloads 7")]
     [Arguments("expire Ab3")]
+    [Arguments("forget")]
+    [Arguments("forget Ab3 --all")]
     [Arguments("info https://example.com/Ab3#AAECAwQFBgcICQoLDA0ODw")]
     [Arguments("info https://wormhole.app/Ab3")]
     [Arguments("info https://wormhole.app/Ab3#AAECAwQFBgcICQoLDA0ODw extra#AAECAwQFBgcICQoLDA0ODw")]
@@ -286,6 +326,7 @@ public sealed class CliTests : IDisposable
     [Test]
     [Arguments("info Ab3")]
     [Arguments("link Ab3")]
+    [Arguments("forget Ab3 --yes")]
     [Arguments("expire https://wormhole.app/Ab3#AAECAwQFBgcICQoLDA0ODw --downloads 5")]
     public async Task UnknownOwnedRoomReturns4(string arguments)
         => await Assert.That(await RunAsync(arguments.Split(' '))).IsEqualTo(4);
