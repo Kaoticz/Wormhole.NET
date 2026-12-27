@@ -280,7 +280,7 @@ Build the encryption, torrent and share link code. Then settle the unverified po
 Findings (2026-12-27):
 
 - Item 2: `auth-download` uses up the download. Fetching pieces afterwards does not.
-- Item 3: a limit equal to or below the downloads already used ends the room at once. A lifetime that has already passed was not tested.
+- Item 3: setting the limit to the number of downloads already used ends the room at once. A lifetime that has already passed was not tested.
 - Item 4: `404`, while a deleted room gives `410`.
 - Item 5: yes, `Range` works.
 - Item 6: not measured.
