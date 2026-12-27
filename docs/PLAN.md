@@ -215,7 +215,7 @@ Calls answer `410` when a room is deleted, expired or out of downloads, and `404
 
 **File list.** A `.torrent` file encrypted with AES-128-GCM and stored as `IV + ciphertext + tag`. The IV is 16 bytes, which .NET's `AesGcm` rejects, so this step uses BouncyCastle.
 
-**Storage.** The encrypted files are joined end to end and cut into pieces of about 5 MB. Piece *n* is stored in Backblaze as `{roomId}/{n}`. The torrent holds each piece's SHA-1 hash. Downloads come from `{downloadUrl}/file/socket-dev-prod/{roomId}/{n}` and accept `Range`.
+**Storage.** The encrypted files are joined end to end and cut into pieces of about 5 MB. Piece *n* is stored in Backblaze as `{roomId}/{n}`. The torrent holds each piece's SHA-1 hash. Downloads come from `{downloadUrl}/file/socket-dev-prod/{roomId}/{n}` and accept `Range`, answering `200` instead of `206` when the range covers the whole piece.
 
 **Torrent.** A room with several files is named `torrent` and lists each path in segments. A single file only has a name, so it loses its folder. A random `nonce` keeps the info hash unique.
 

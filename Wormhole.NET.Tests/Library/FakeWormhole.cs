@@ -311,6 +311,9 @@ internal sealed class FakeWormhole : HttpMessageHandler
         var from = (int)(range.From ?? 0);
         var to = (int)(range.To ?? piece.Length - 1);
 
-        return new HttpResponseMessage(HttpStatusCode.PartialContent) { Content = new ByteArrayContent(piece[from..(to + 1)]) };
+        var data = piece[from..(to + 1)];
+        var statusCode = data.Length == piece.Length ? HttpStatusCode.OK : HttpStatusCode.PartialContent;
+
+        return new HttpResponseMessage(statusCode) { Content = new ByteArrayContent(data) };
     }
 }

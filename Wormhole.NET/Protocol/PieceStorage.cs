@@ -101,7 +101,8 @@ internal sealed class PieceStorage(HttpClient httpClient)
     {
         switch (response.StatusCode)
         {
-            case HttpStatusCode.PartialContent when response.Content.Headers.ContentLength == length:
+            // The storage answers 200 instead of 206 when the range covers the whole piece.
+            case HttpStatusCode.OK or HttpStatusCode.PartialContent when response.Content.Headers.ContentLength == length:
                 return;
             case HttpStatusCode.NotFound:
                 throw new WormholeRoomGoneException(roomId);
