@@ -2,9 +2,6 @@
 
 This file describes the stack, conventions and code standards for AI agents working on Wormhole.NET, an unofficial .NET library and CLI for [wormhole.app](https://wormhole.app/).
 
-- `CONTEXT.md` defines the domain vocabulary (Room, Share Link, Writer Token, Expiry). Use those words in code, docs and CLI output.
-- `docs/PLAN.md` holds the planned API, the protocol reference and the implementation phases.
-
 ---
 
 ## Stack

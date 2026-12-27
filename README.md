@@ -26,21 +26,19 @@
 
 Wormhole.NET is a CLI application and .NET library for [wormhole.app](https://wormhole.app/), the end-to-end encrypted file sharing service. It uploads files and folders, downloads all files of a room or only some, changes the expiry of your rooms, finds their links again, and deletes them.
 
-> **Unofficial.** This project is not affiliated with or endorsed by Wormhole. Wormhole has no public API, so this client uses the website's internal one, which can change and break it without notice.
+> **Unofficial.** This project is not affiliated with or endorsed by Wormhole.
 
 A *room* is one upload. Files are encrypted on your computer, and the key is only in the share link. Wormhole never receives it.
 
 ## Installation
 
-If you have `dotnet` installed, you can install Wormhole.NET as a NuGet tool. It needs .NET 10 or .NET 11.
+If you have `dotnet` installed, you can install Wormhole.NET as a NuGet tool.
 
 ```bash
 dotnet tool install -g wormhole-net-cli
 ```
 
 If you don't, download the version for your system from the [releases page][Releases]. It is available for Windows, Linux and macOS, on x64 and arm64, and needs nothing else installed.
-
-The command is called `wormhole`, which clashes with [magic-wormhole](https://github.com/magic-wormhole/magic-wormhole) if both are on your `PATH`.
 
 ## Quick start
 
@@ -74,7 +72,7 @@ wormhole download 'https://wormhole.app/<room>#<key>' --output downloads
 wormhole download 'https://wormhole.app/<room>#<key>' --file '*.pdf' --file 'photos/*'
 ```
 
-Rooms you uploaded are kept in the [upload history](#upload-history), so you can name them by their ID.
+Rooms you uploaded are kept in the [upload history](https://github.com/Kaoticz/Wormhole.NET/wiki/Upload-history), so you can name them by their ID.
 
 ```bash
 $ wormhole list
@@ -106,9 +104,11 @@ To see all options of a command, ask for help with it.
 wormhole upload --help
 ```
 
+The wiki has the [command line reference](https://github.com/Kaoticz/Wormhole.NET/wiki/Command-line-reference), with the exit codes, and the [limits](https://github.com/Kaoticz/Wormhole.NET/wiki/Limits) of Wormhole.
+
 ## NuGet
 
-Wormhole.NET is also available as a library on NuGet, for .NET 10 and .NET 11. To add it to your .NET project, simply run the following command.
+Wormhole.NET is also available as a library on NuGet. To add it to your .NET project, simply run the following command.
 
 ```
 dotnet add package Wormhole.NET
@@ -119,13 +119,14 @@ To share files, create a `WormholeClient` and call its `UploadAsync` method.
 ```cs
 using Wormhole;
 
-using var httpClient = new HttpClient();
+var httpClient = new HttpClient();
 var client = new WormholeClient(httpClient);
 
 var room = await client.UploadAsync(
     [WormholeFile.FromPath("report.pdf"), .. WormholeFile.FromDirectory("photos")],
     WormholeRoomLifetime.OneHour,
-    WormholeDownloadLimit.Five);
+    WormholeDownloadLimit.Five
+);
 
 Console.WriteLine(room.Link); // https://wormhole.app/<room>#<key>
 ```
@@ -133,7 +134,7 @@ Console.WriteLine(room.Link); // https://wormhole.app/<room>#<key>
 With a share link, you can see what a room has and download all of its files, or only some.
 
 ```cs
-var link = WormholeLink.Parse(room.Link.ToString());
+var link = WormholeLink.Parse("https://wormhole.app/<room>#<key>");
 
 // This does not use up a download.
 var info = await client.GetRoomInfoAsync(link);
@@ -149,7 +150,7 @@ room = await client.UpdateExpiryAsync(room, downloadLimit: WormholeDownloadLimit
 await client.DeleteAsync(room.Link);
 ```
 
-To find your rooms again later, save them in a `WormholeUploadHistory`, as the command line tool does. The client never uses it by itself. The file holds secret keys in plain text.
+To find your rooms again later, save them in a `WormholeUploadHistory`, as the command line tool does. The client never uses it by itself.
 
 ```cs
 var history = new WormholeUploadHistory("history.json");
@@ -162,69 +163,11 @@ var rooms = await history.ListAsync();
 
 The timeout of the `HttpClient` applies to each request. An upload request carries about 5 MB, so raise the default of 100 seconds for slow connections.
 
-### Exceptions
-
-| Exception | Meaning |
-|---|---|
-| `WormholeRoomGoneException` | The room expired, was deleted, ran out of downloads or never existed |
-| `WormholeInvalidKeyException` | The key in the link, or the writer token, is wrong |
-| `WormholeUploadTooLargeException` | The files are over the server's limit |
-| `WormholeRoomNotReadyException` | The upload is unfinished, or the room needs a direct transfer |
-| `WormholeProtocolException` | Wormhole sent something unexpected. Its API may have changed |
-| `WormholeException` | The base of all the above, also used for network failures and damaged files |
-
-Problems with local files are reported as `IOException` or `UnauthorizedAccessException`.
-
-## Command line reference
-
-- `--expires` takes `1h`, `2h`, `6h`, `12h` or `24h`, and `--downloads` takes `1`, `5`, `10`, `20`, `50` or `100`. The defaults are `24h` and `100`.
-- In `--file`, `*` stands for any text and `?` for any character. A pattern without `/` is compared with the file name alone, in any folder.
-- `download` keeps files that already exist, unless you use `--overwrite`.
-- `list --all` shows the upload history without asking Wormhole which rooms still exist.
-- Every command accepts `--json`. Results go to the standard output, and progress and errors to the standard error.
-- `delete` and `forget` ask for confirmation, and so does `expire` when the new expiry has already been reached. Use `--yes` to skip the question, which is required when there is no terminal.
-
-| Exit code | Meaning |
-|---|---|
-| 0 | Success |
-| 1 | Unexpected or network failure |
-| 2 | Invalid arguments |
-| 3 | The room is gone |
-| 4 | Not permitted: wrong key, or not a room you uploaded |
-| 5 | Too large, or needs a direct transfer |
-
-### Upload history
-
-The tool keeps the rooms you upload in a file, which is the only way to recover a lost link or change an expiry later:
-
-- Linux: `$XDG_STATE_HOME/wormhole-net/history.json`, by default in `~/.local/state`
-- macOS and Windows: `wormhole-net/history.json` in your local application data folder
-
-**The file holds secret keys in plain text.** On Linux and macOS only you can read it. Expired rooms are removed the next time it is read. Use `upload --no-history` to keep a room out of it, and `forget` to remove rooms from it.
-
-## Limits
-
-- **Size.** Wormhole stores up to 5.5 GB per room, counted after encryption. The website sends larger uploads directly between browsers, which this project does not support.
-- **Lifetime counts from the room's creation**, not from the last change.
-- **Each download command uses up one download**, however many files it saves. If it fails halfway, trying again uses another one.
-- **Only the uploader can change the expiry**, but anyone with the full link can delete the room.
-- **A lost link cannot be recovered** unless the room is in your upload history.
-- Files cannot be added to or removed from an existing room.
+The wiki lists the [exceptions](https://github.com/Kaoticz/Wormhole.NET/wiki/Exceptions) the library throws and the [limits](https://github.com/Kaoticz/Wormhole.NET/wiki/Limits) of Wormhole.
 
 ## Development
 
-You need the .NET 11 SDK. The projects target `net10.0` and `net11.0`.
-
-```bash
-dotnet build Wormhole.NET.sln
-dotnet test Wormhole.NET.sln
-```
-
-After building, run `Wormhole.NET.Cli/bin/Debug/net11.0/wormhole`, or use `dotnet run --project Wormhole.NET.Cli -f net11.0 --` followed by the arguments.
-
-The tests need the .NET 10 and .NET 11 runtimes. With only .NET 11, add `-f net11.0`. Tests use no network, except for the ones that contact the real service, which are skipped unless `WORMHOLE_LIVE_TESTS=1` is set.
-
-The protocol, the design and the plan are described in [docs/PLAN.md](docs/PLAN.md), the vocabulary in [CONTEXT.md](CONTEXT.md), and the code conventions in [AGENTS.md](AGENTS.md).
+To build and test the project, see [Development](https://github.com/Kaoticz/Wormhole.NET/wiki/Development) in the wiki.
 
 ## License
 

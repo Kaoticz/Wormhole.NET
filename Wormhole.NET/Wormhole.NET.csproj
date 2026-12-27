@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>Wormhole</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
     <Description>Unofficial client for wormhole.app, the end-to-end encrypted file sharing service. Upload, download, change the expiry of and delete rooms.</Description>
     <PackageId>Wormhole.NET</PackageId>
     <PackageIcon>wormhole-net-icon.png</PackageIcon>
