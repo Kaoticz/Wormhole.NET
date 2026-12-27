@@ -1,0 +1,39 @@
+name: "Live Tests"
+
+# Runs the tests that contact the real service, to find out when Wormhole changes something the library depends on.
+on:
+  schedule:
+    - cron: "23 6 1 * *" # The first day of every month, at 06:23 UTC.
+  workflow_dispatch:
+
+concurrency:
+  group: live-tests
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  live_test:
+    name: "Live Test"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: "Checkout"
+        uses: "actions/checkout@v7"
+
+      - name: "Setup .NET"
+        uses: "actions/setup-dotnet@v6"
+        with:
+          dotnet-version: "11.x"
+
+      # One operating system and one framework are enough to check the service, and keep the number of rooms low.
+      # The whole suite runs, because the test runner doesn't accept --filter.
+      - name: "Test"
+        env:
+          WORMHOLE_LIVE_TESTS: "1"
+        run: dotnet test Wormhole.NET.sln -c Release -f net11.0

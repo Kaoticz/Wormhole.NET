@@ -33,6 +33,7 @@ The solution and project folders sit at the repository root. Don't add `src/` or
 - `publish_nightly.yml` publishes a nightly `Wormhole.NET` package on every push to `main`, unless the message of the last commit contains `[nuget-skip]`.
 - `publish_release.yml` runs when a GitHub release is published. The tag must match the version. It uploads the CLI binaries, then publishes `Wormhole.NET` and `wormhole-net-cli`.
 - `dotnet.yml` and `codeql.yml` only provide the README badges. They depend on the names of the nightly workflow and of the jobs in `tests.yml`.
+- `live_tests.yml` runs the suite with the live tests turned on, once a month or when started by hand. Nothing depends on its result.
 - Don't rename the publish workflow files: NuGet's Trusted Publishing is tied to their names.
 - Each package has its own `README.md` and `Assets/`. They use absolute links, because NuGet doesn't resolve relative ones. Keep them in line with the root `README.md`.
 
