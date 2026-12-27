@@ -12,7 +12,7 @@ Wormhole.NET is a library for [wormhole.app](https://wormhole.app/), the end-to-
 
 > **Unofficial.** This project is not affiliated with or endorsed by Wormhole.
 
-A *room* is one upload. Files are encrypted on your computer, and the key is only in the share link. Wormhole never receives it.
+A *room* is one upload. Files are encrypted on your computer, and the key is part of the share link. Wormhole never receives it.
 
 ## Quick start
 

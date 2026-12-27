@@ -28,17 +28,17 @@ Wormhole.NET is a CLI application and .NET library for [wormhole.app](https://wo
 
 > **Unofficial.** This project is not affiliated with or endorsed by Wormhole.
 
-A *room* is one upload. Files are encrypted on your computer, and the key is only in the share link. Wormhole never receives it.
+A *room* is one upload. Files are encrypted on your computer, and the key is part of the share link. Wormhole never receives it.
 
 ## Installation
 
-If you have `dotnet` installed, you can install Wormhole.NET as a NuGet tool.
+If you have the .NET SDK, version 10 or later, you can install Wormhole.NET as a .NET tool.
 
 ```bash
 dotnet tool install -g wormhole-net-cli
 ```
 
-If you don't, download the version for your system from the [releases page][Releases]. It is available for Windows, Linux and macOS, on x64 and arm64, and needs nothing else installed.
+If you don't, download the version for your system from the [releases page][Releases]. It is available for Windows, Linux and macOS, on x64 and arm64, and does not need .NET. On Linux it needs the ICU libraries (`libicu`), which most desktop distributions already include.
 
 ## Quick start
 

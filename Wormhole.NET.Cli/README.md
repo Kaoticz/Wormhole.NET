@@ -11,7 +11,7 @@ Wormhole.NET CLI is a command line tool for [wormhole.app](https://wormhole.app/
 
 > **Unofficial.** This project is not affiliated with or endorsed by Wormhole.
 
-A *room* is one upload. Files are encrypted on your computer, and the key is only in the share link. Wormhole never receives it.
+A *room* is one upload. Files are encrypted on your computer, and the key is part of the share link. Wormhole never receives it.
 
 ## Quick start
 
