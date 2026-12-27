@@ -1,0 +1,45 @@
+{
+  "secretKey": "AQgPFh0kKzI5QEdOVVxjag==",
+  "roomSalt": "Aw4ZJC86RVBbZnF8h5KdqA==",
+  "readerToken": "NJLzxVdjxELwijl7ZeelwA==",
+  "fileList": "hello wormhole",
+  "encryptedFileList": "flwj2Zxh1dmKmHibpph7cXvgPJPuUHeD7nM9+DCB4IQrTl0qyXSIa8KJx4G99w==",
+  "files": [
+    {
+      "size": 0,
+      "salt": "twT9MhssgEiiRjrUxx7vEw==",
+      "encryptedSize": 21,
+      "encryptedSha256": "8169c6f0954f6fc487c11eb233fbe51ebe5ef9bc79c31058d7c78090a6872e0f"
+    },
+    {
+      "size": 1,
+      "salt": "jzH/MHtt3QMpKmlbuPeVgw==",
+      "encryptedSize": 39,
+      "encryptedSha256": "22f88d20762b3c9583506c91259a9cfed51f826f1a15d80c12021fc61061881f"
+    },
+    {
+      "size": 65518,
+      "salt": "GDrmB6AZv/F18d73mpNUjw==",
+      "encryptedSize": 65556,
+      "encryptedSha256": "5675bc9bc28df713f4e4b45fc8740ba77b7df1ca25e65344761e12bf624eb73c"
+    },
+    {
+      "size": 65519,
+      "salt": "hUmoVd0WSwp5zvpiexIGaQ==",
+      "encryptedSize": 65557,
+      "encryptedSha256": "67db2b422babd5b4d03f1fbe1450ce625f78ec8d2efe69233838cc2cfb4b7dcf"
+    },
+    {
+      "size": 65520,
+      "salt": "+5Q8dVyIrRVVrD23fSfUJQ==",
+      "encryptedSize": 65575,
+      "encryptedSha256": "c5ec0de89bbad51aca2d1f03f05680fc574ad635b3342537e94eb5fb2277721f"
+    },
+    {
+      "size": 200000,
+      "salt": "DLJkFmvn48LAzeI6ueCF7A==",
+      "encryptedSize": 200089,
+      "encryptedSha256": "a2e79537c296bc340d51c3ce1a0aafce00df7bf8dbc5dbe63a08a26bb6fe62f1"
+    }
+  ]
+}

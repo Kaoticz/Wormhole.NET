@@ -10,4 +10,7 @@
     <ProjectReference Include="../Wormhole.NET/Wormhole.NET.csproj" />
     <ProjectReference Include="../Wormhole.NET.Cli/Wormhole.NET.Cli.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Library/Fixtures/*.json" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

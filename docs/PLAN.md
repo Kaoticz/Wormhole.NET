@@ -192,26 +192,32 @@ Base URL `https://wormhole.app/api`. Authorization is `Bearer sync-v1 <base64 to
 
 | Call | Token | Purpose |
 |---|---|---|
-| `POST /room` | none | Send `readerToken` and `salt`; returns `id`, `writerToken`, `maxCloudSize` and expiry |
+| `POST /room` | none | Send `readerToken` and `salt`; returns `id`, `writerToken`, `maxCloudSize` and expiry. Ignores an expiry sent with it |
 | `PATCH /room/{id}/uploader-online` | writer | Keep-alive; the site repeats it every 30 s while uploading |
-| `PATCH /room/{id}` | writer | Send `infoHash`, `encryptedTorrentFile`, `multiFile`, `sizeMb` |
-| `POST /room/{id}/b2/auth-upload` | writer | Send `numTokens`; returns Backblaze upload URLs |
-| `POST /room/{id}/b2/finish-upload` | writer | Send `success` |
-| `PATCH /room/{id}/expiration` | writer | Send `lifetime` (seconds) or `maxDownloads` |
-| `GET /room/{id}/salt` | none | Returns `salt`; `410` once deleted |
-| `GET /room/{id}` | reader | File list and expiry; the site treats `403` as a wrong key |
+| `PATCH /room/{id}` | writer | Send `infoHash`, `encryptedTorrentFile`, `multiFile`, `sizeMb`. Answers `404` when another room, even a deleted one, used the same `infoHash` |
+| `POST /room/{id}/b2/auth-upload` | writer | Send `numTokens`; returns Backblaze upload URLs. 5 worked and 11 gave a `500` |
+| `POST /room/{id}/b2/finish-upload` | writer | Send `success`. Answers `400` unless an upload was started |
+| `PATCH /room/{id}/expiration` | writer | Send `lifetime` (seconds), `maxDownloads` or both. Returns no expiry |
+| `GET /room/{id}/salt` | none | Returns `salt` |
+| `GET /room/{id}` | either | File list, upload state and expiry; `403` means a wrong key |
 | `GET /room/{id}/cloud-state` | reader | Upload state |
-| `GET /room/{id}/remaining-downloads` | either | Downloads left |
-| `POST /room/{id}/b2/auth-download` | reader | Returns a Backblaze download URL and token |
-| `DELETE /room/{id}` | reader | Deletes the room |
+| `GET /room/{id}/remaining-downloads` | either | Downloads left; `0` instead of `410` once the room is gone |
+| `POST /room/{id}/b2/auth-download` | reader | Returns a Backblaze download URL and token. Uses up one download. Answers `400` until the upload is finished |
+| `DELETE /room/{id}` | either | Deletes the room |
+
+Calls answer `410` when a room is deleted, expired or out of downloads, and `404` when it never existed.
+
+**Upload state.** `cloudState` is `not-started`, `uploading`, `uploaded`, `upload-failed`, or `sender-left` when the uploader is offline and nothing was uploaded. The file list is `null` until it is sent.
 
 **Keys.** The secret key and room salt are 16 random bytes each. HKDF-SHA-256 derives the 16-byte reader token (info `authentication`) and file-list key (info `metadata`).
 
-**File contents.** Each file is encrypted separately with RFC 8188 `aes128gcm`: 64 KiB records, a fresh salt per file, and the secret key as input. .NET's `AesGcm` supports this.
+**File contents.** Each file is encrypted separately with RFC 8188 `aes128gcm`: 64 KiB records, a fresh salt per file, and the secret key as input. .NET's `AesGcm` supports this. An empty file is stored as its 21-byte header alone, without the final record the RFC asks for.
 
 **File list.** A `.torrent` file encrypted with AES-128-GCM and stored as `IV + ciphertext + tag`. The IV is 16 bytes, which .NET's `AesGcm` rejects, so this step uses BouncyCastle.
 
-**Storage.** The encrypted files are joined end to end and cut into pieces of about 5 MB. Piece *n* is stored in Backblaze as `{roomId}/{n}`. The torrent holds each piece's SHA-1 hash.
+**Storage.** The encrypted files are joined end to end and cut into pieces of about 5 MB. Piece *n* is stored in Backblaze as `{roomId}/{n}`. The torrent holds each piece's SHA-1 hash. Downloads come from `{downloadUrl}/file/socket-dev-prod/{roomId}/{n}` and accept `Range`.
+
+**Torrent.** A room with several files is named `torrent` and lists each path in segments. A single file only has a name, so it loses its folder. A random `nonce` keeps the info hash unique.
 
 ## 6. Design
 
@@ -270,6 +276,15 @@ Build the encryption, torrent and share link code. Then settle the unverified po
 5. Whether Backblaze accepts partial (`Range`) requests with the download token. If not, fetch whole pieces.
 6. How long a download token lasts. The one recorded looked like one hour, which matters for slow downloads.
 7. How the website handles empty files and duplicate names.
+
+Findings (2026-12-27):
+
+- Item 2: `auth-download` uses up the download. Fetching pieces afterwards does not.
+- Item 3: a limit equal to or below the downloads already used ends the room at once. A lifetime that has already passed was not tested.
+- Item 4: `404`, while a deleted room gives `410`.
+- Item 5: yes, `Range` works.
+- Item 6: not measured.
+- Item 7: the website uploads both. Duplicate names simply appear twice in the file list.
 
 **Done when** the fixtures pass, item 1 works both ways, and section 5 is updated. If item 1 fails, stop and revisit this plan.
 
