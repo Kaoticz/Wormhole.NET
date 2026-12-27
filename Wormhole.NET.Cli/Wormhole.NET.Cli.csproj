@@ -3,7 +3,27 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>Wormhole.Cli</RootNamespace>
     <AssemblyName>wormhole</AssemblyName>
+    <Description>Unofficial CLI tool to share files through wormhole.app, encrypted end to end.</Description>
+    <DebugType>embedded</DebugType>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+    <ApplicationIcon>Assets/wormhole-net-cli-icon.ico</ApplicationIcon>
+
+    <!-- NuGet packaging. The package ID must be set here: on the command line it would also apply to the library. -->
+    <PackageId>wormhole-net-cli</PackageId>
+    <PackageIcon>wormhole-net-cli-icon.png</PackageIcon>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>wormhole</ToolCommandName>
+    <PackageTags>console;cli;tool;wormhole;wormhole-app;file-sharing;file-transfer;encryption;end-to-end-encryption</PackageTags>
+    <PackageReleaseNotes>https://github.com/Kaoticz/Wormhole.NET/releases/latest</PackageReleaseNotes>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="Assets/wormhole-net-cli-icon.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Wormhole.NET.Tests" />
   </ItemGroup>

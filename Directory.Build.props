@@ -10,6 +10,20 @@
     <WarningsAsErrors>$(WarningsAsErrors);CS1591;nullable</WarningsAsErrors>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <!-- The release workflow compares the version prefix with the tag of the release. -->
+    <VersionPrefix>1.0.0.0</VersionPrefix>
+    <AssemblyFileVersion>1.0.0.0</AssemblyFileVersion>
+    <Authors>Kotz</Authors>
+    <Copyright>Copyright © Kotz 2026</Copyright>
+    <PackageProjectUrl>https://github.com/Kaoticz/Wormhole.NET</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Kaoticz/Wormhole.NET</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>wormhole;file-sharing;encryption</PackageTags>
+    <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
