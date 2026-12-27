@@ -38,7 +38,6 @@ The solution and project folders sit at the repository root. Don't add `src/` or
 
 ## Protocol and Secrets
 
-- Wormhole's API is undocumented and can change. Keep every endpoint, header and wire type in the library's protocol code, and update the protocol reference in `docs/PLAN.md` when behaviour differs.
 - Secret keys, tokens and full share links never appear in logs, exception messages or test output. The CLI prints a share link only as the result the user asked for.
 - Never encrypt different data with the same key and nonce.
 - File names in a room are untrusted. Never write outside the destination folder.
