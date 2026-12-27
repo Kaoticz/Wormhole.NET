@@ -50,7 +50,7 @@ Also included, because the features above need them: showing a room's files and 
 | Adding or removing files in a room | The website offers no such action |
 | Zip download | Files are saved individually; zipping is easy to do afterwards |
 | Preview, report, QR code, email | Website conveniences outside the request |
-| Packaging and distribution | Deferred by decision |
+| Package managers other than NuGet | The CLI is also available as self-contained downloads on the GitHub releases page |
 
 ## 3. Library API
 
@@ -306,6 +306,9 @@ All commands in section 4.
 
 ### Phase 5: Documentation
 README with examples, limits, and a clear note that the project is unofficial.
+
+### Packaging and distribution
+Not a numbered phase: added after Phase 5. The library is published on NuGet as `Wormhole.NET`, and the CLI as the .NET tool `wormhole-net-cli` and as self-contained downloads for Windows, Linux and macOS. The workflows in `.github/workflows/` build and publish all of them.
 
 ### Phase 6 (later): Direct transfer research
 Test whether a .NET WebRTC library can exchange a file with the website through its WebTorrent tracker. Build it only if that small test succeeds.
