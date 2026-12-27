@@ -59,8 +59,7 @@ internal static class ListCommand
             return ExitCode.Success;
         }
 
-        var table = new Table()
-            .AddColumns("Room", "Files", "Size", "Expires", "Download limit");
+        var table = new Table().AddColumns("Room", "Files", "Size", "Expires", "Download limit");
 
         foreach (var room in rooms)
         {

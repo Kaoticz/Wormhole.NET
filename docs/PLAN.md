@@ -18,7 +18,7 @@ The main risk is that Wormhole has no public API. This plan relies on the websit
 - Read [`wormhole-crypto`](https://github.com/SocketDev/wormhole-crypto), the MIT-licensed encryption library made for Wormhole.
 - Read [`@ziuchen/wormhole-client`](https://www.npmjs.com/package/@ziuchen/wormhole-client), an unofficial JavaScript client that uses the same API.
 
-No .NET code has talked to the service yet. Items marked **(unverified)** are tested in Phase 1.
+The .NET client has since been tested against the service. Items still marked **(unverified)** have not.
 
 ## 2. Features
 
@@ -184,7 +184,7 @@ Command `wormhole`, which clashes with magic-wormhole if both are installed. `<r
 | 4 | Not permitted: wrong key, or not an owned room |
 | 5 | Too large, or needs direct transfer |
 
-**History file.** `$XDG_STATE_HOME/wormhole-net/history.json` on Linux, and the per-user application data folder on macOS and Windows. It holds secret keys and writer tokens, so on Unix it is created with mode `600`. Expired rooms are removed when the history is next read.
+**History file.** `$XDG_STATE_HOME/wormhole-net/history.json` on Linux, and the per-user local application data folder on macOS and Windows. It holds secret keys and writer tokens, so on Unix it is created with mode `600`. Expired rooms are removed when the history is next read.
 
 ## 5. Protocol reference
 
@@ -262,6 +262,8 @@ One project, `Wormhole.NET.Tests`, with `Library/`, `Cli/` and `Live/` folders.
 
 ## 8. Phases
 
+Phases 0 to 5 are implemented, except for the checks listed as open under Phase 1.
+
 ### Phase 0: Setup
 Create `Wormhole.NET.sln` and the three projects at the repository root, shared build settings and the TUnit runner. Use `dotnet new sln --format sln`, because newer SDKs create `.slnx` by default. Add a `.gitignore` that covers build output and `TestResults/`.
 **Done when** the build and an example test pass on both target frameworks. The .NET 10 runtime is needed to run its tests.
@@ -279,12 +281,13 @@ Build the encryption, torrent and share link code. Then settle the unverified po
 
 Findings (2026-12-27):
 
+- Item 1: works both ways, with several files, folders, empty files and duplicate names.
 - Item 2: `auth-download` uses up the download. Fetching pieces afterwards does not.
 - Item 3: setting the limit to the number of downloads already used ends the room at once. A lifetime that has already passed was not tested.
 - Item 4: `404`, while a deleted room gives `410`.
 - Item 5: yes, `Range` works.
-- Item 6: not measured.
-- Item 7: the website uploads both. Duplicate names simply appear twice in the file list.
+- Item 6: not measured. When a token ends, the download stops with an error instead of using up another download.
+- Item 7: the website uploads both. Duplicate names simply appear twice in the file list. We refuse them when uploading, and number them when downloading.
 
 **Done when** the fixtures pass, item 1 works both ways, and section 5 is updated. If item 1 fails, stop and revisit this plan.
 

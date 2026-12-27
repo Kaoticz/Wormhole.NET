@@ -225,7 +225,11 @@ public sealed class CliTests : IDisposable
         await _history.SaveAsync(_client.Room);
         var file = _directory.WriteFile("a.txt", [1]);
 
-        var exitCode = await RunAsync([.. arguments.Replace("FILE", file).Split(' '), "--json"]);
+        var args = arguments
+            .Replace("FILE", file)
+            .Split(' ');
+
+        var exitCode = await RunAsync([.. args, "--json"]);
         using var document = JsonDocument.Parse(_output.ToString());
         var result = document.RootElement.ValueKind is JsonValueKind.Array ? document.RootElement[0] : document.RootElement;
 

@@ -52,8 +52,7 @@ internal static class InfoCommand
         if (info.UploadState is not WormholeUploadState.Uploaded)
             services.Console.WriteLine($"Upload:    {DescribeState(info.UploadState)}");
 
-        var table = new Table()
-            .AddColumns("File", "Size");
+        var table = new Table().AddColumns("File", "Size");
 
         foreach (var file in info.Files)
             table.AddRow(new Text(SafeText.Clean(file.Path)), new Text(SafeText.FormatSize(file.Size)));
