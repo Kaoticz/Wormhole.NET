@@ -1,4 +1,4 @@
-namespace Wormhole;
+namespace Wormhole.Rooms;
 
 /// <summary>
 /// Adds up the bytes of a transfer and reports them. It can be used from several threads.

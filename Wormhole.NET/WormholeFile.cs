@@ -134,7 +134,7 @@ public sealed class WormholeFile
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(roomPath);
 
-        if (!Wormhole.RoomPath.IsValid(roomPath))
+        if (!Rooms.RoomPath.IsValid(roomPath))
             throw new ArgumentException("The room path must be a relative path without '.' or '..'.", nameof(roomPath));
     }
 }

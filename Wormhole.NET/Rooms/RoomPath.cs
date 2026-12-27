@@ -1,4 +1,4 @@
-namespace Wormhole;
+namespace Wormhole.Rooms;
 
 /// <summary>
 /// Checks the paths that files have in a room, which come from someone else when downloading.

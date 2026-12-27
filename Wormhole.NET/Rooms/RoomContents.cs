@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using Wormhole.Cryptography;
 using Wormhole.Torrents;
 
-namespace Wormhole;
+namespace Wormhole.Rooms;
 
 /// <summary>
 /// The local files of a new room, encrypted and cut into pieces on demand.

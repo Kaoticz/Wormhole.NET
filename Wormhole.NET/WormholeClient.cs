@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using Wormhole.Cryptography;
 using Wormhole.Protocol;
+using Wormhole.Rooms;
 using Wormhole.Torrents;
 
 namespace Wormhole;

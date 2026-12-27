@@ -1,7 +1,7 @@
 using System.Buffers;
 using System.Security.Cryptography;
 
-namespace Wormhole;
+namespace Wormhole.Rooms;
 
 /// <summary>
 /// A piece of a room's encrypted contents, held in a pooled buffer.
