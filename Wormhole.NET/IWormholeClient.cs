@@ -6,6 +6,28 @@ namespace Wormhole;
 public interface IWormholeClient
 {
     /// <summary>
+    /// Uploads files to a new room. If the upload fails or is cancelled, the room is deleted.
+    /// </summary>
+    /// <param name="files">The files, whose room paths must be different.</param>
+    /// <param name="lifetime">How long the room lasts, counted from its creation.</param>
+    /// <param name="downloadLimit">How many downloads the room allows in total.</param>
+    /// <param name="progress">Receives the progress.</param>
+    /// <param name="cancellationToken">Cancels the upload.</param>
+    /// <returns>The room, including its share link and writer token.</returns>
+    /// <exception cref="ArgumentException">Thrown when there are no files, or two of them share a room path.</exception>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="files"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the lifetime or download limit is not a defined value.</exception>
+    /// <exception cref="IOException">Thrown when a file cannot be read, or changes during the upload.</exception>
+    /// <exception cref="WormholeUploadTooLargeException">Thrown when the files are over the size that Wormhole stores.</exception>
+    /// <exception cref="WormholeException">Thrown when Wormhole cannot be reached or refuses the upload.</exception>
+    Task<WormholeRoom> UploadAsync(
+        IReadOnlyList<WormholeFile> files,
+        WormholeRoomLifetime lifetime = WormholeRoomLifetime.OneDay,
+        WormholeDownloadLimit downloadLimit = WormholeDownloadLimit.Hundred,
+        IProgress<WormholeTransferProgress>? progress = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Gets the files and expiry of a room. This does not use up a download.
     /// </summary>
     /// <param name="link">The share link.</param>
@@ -50,6 +72,26 @@ public interface IWormholeClient
         Func<WormholeRoomFile, bool>? filter = null,
         bool overwrite = false,
         IProgress<WormholeTransferProgress>? progress = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Changes the expiry of an owned room.
+    /// </summary>
+    /// <param name="room">The room.</param>
+    /// <param name="lifetime">The new lifetime, counted from the room's creation, or <see langword="null"/> to leave it unchanged.</param>
+    /// <param name="downloadLimit">The new download limit, or <see langword="null"/> to leave it unchanged.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The room with its new expiry.</returns>
+    /// <exception cref="ArgumentException">Thrown when there is nothing to change.</exception>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="room"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the lifetime or download limit is not a defined value.</exception>
+    /// <exception cref="WormholeRoomGoneException">Thrown when the room does not exist, or the new expiry ended it.</exception>
+    /// <exception cref="WormholeInvalidKeyException">Thrown when the writer token is wrong.</exception>
+    /// <exception cref="WormholeException">Thrown when Wormhole cannot be reached or sends an unexpected response.</exception>
+    Task<WormholeRoom> UpdateExpiryAsync(
+        WormholeRoom room,
+        WormholeRoomLifetime? lifetime = null,
+        WormholeDownloadLimit? downloadLimit = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>

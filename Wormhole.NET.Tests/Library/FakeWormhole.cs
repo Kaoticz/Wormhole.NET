@@ -1,3 +1,4 @@
+using System.Buffers.Text;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
@@ -19,6 +20,11 @@ internal sealed class FakeWormhole : HttpMessageHandler
 
     private readonly Lock _lock = new();
     private readonly List<string> _requests = [];
+
+    /// <summary>
+    /// Gets a client that talks to this service and doesn't wait between attempts.
+    /// </summary>
+    internal WormholeClient Client { get; }
 
     /// <summary>
     /// Gets the rooms by ID.
@@ -49,11 +55,10 @@ internal sealed class FakeWormhole : HttpMessageHandler
     }
 
     /// <summary>
-    /// Creates a client that talks to this service and doesn't wait between attempts.
+    /// Initializes the service without rooms.
     /// </summary>
-    /// <returns>The client.</returns>
-    internal WormholeClient CreateClient()
-        => new(new HttpClient(this), TimeSpan.Zero);
+    internal FakeWormhole()
+        => Client = new WormholeClient(new HttpClient(this), TimeSpan.Zero);
 
     /// <summary>
     /// Counts the requests whose method and path contain a text.
@@ -73,7 +78,7 @@ internal sealed class FakeWormhole : HttpMessageHandler
         var secretKey = RandomNumberGenerator.GetBytes(RoomKeys.KeyLength);
         var salt = RandomNumberGenerator.GetBytes(RoomKeys.KeyLength);
         var keys = new RoomKeys(secretKey, salt);
-        var link = new WormholeLink($"room{Rooms.Count}", Convert.ToBase64String(secretKey).Replace('+', '-').Replace('/', '_').TrimEnd('='));
+        var link = new WormholeLink($"room{Rooms.Count}", Base64Url.EncodeToString(secretKey));
         using var contents = new MemoryStream();
         var torrentFiles = new List<TorrentFile>();
 

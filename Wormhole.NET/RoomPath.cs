@@ -31,7 +31,11 @@ internal static class RoomPath
     /// <exception cref="WormholeException">Thrown when the path is unsafe or not allowed on this system.</exception>
     internal static string Resolve(string directory, string path)
     {
-        if (!IsValid(path) || path.Split('/').Any(x => x.AsSpan().ContainsAny(Path.GetInvalidFileNameChars())))
+        var hasInvalidName = path
+            .Split('/')
+            .Any(x => x.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0);
+
+        if (hasInvalidName || !IsValid(path))
             throw CreateUnsafeException();
 
         var root = Path.EndsInDirectorySeparator(directory) ? directory : directory + Path.DirectorySeparatorChar;

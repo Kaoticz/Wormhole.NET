@@ -29,7 +29,7 @@ public sealed class DownloadTests : IDisposable
         var (link, room) = await _wormhole.AddRoomAsync(files);
         var progress = new ProgressRecorder();
 
-        var saved = await _wormhole.CreateClient().DownloadAsync(link, _directory.FullPath, progress: progress);
+        var saved = await _wormhole.Client.DownloadAsync(link, _directory.FullPath, progress: progress);
 
         await Assert.That(room.Pieces).Count().IsEqualTo(3);
         await Assert.That(saved).Count().IsEqualTo(sizes.Length);
@@ -58,7 +58,7 @@ public sealed class DownloadTests : IDisposable
             ("big.bin", TestData.CreateBytes(11_000_000)),
             ("b.txt", TestData.CreateBytes(20)));
 
-        var saved = await _wormhole.CreateClient().DownloadAsync(link, _directory.FullPath, x => x.Path.EndsWith(".txt"));
+        var saved = await _wormhole.Client.DownloadAsync(link, _directory.FullPath, x => x.Path.EndsWith(".txt"));
 
         await Assert.That(saved.Select(x => x.File.Path).SequenceEqual(["a.txt", "b.txt"])).IsTrue();
         await Assert.That(await File.ReadAllBytesAsync(_directory.GetPath("b.txt"))).IsEquivalentTo(TestData.CreateBytes(20));
@@ -74,7 +74,7 @@ public sealed class DownloadTests : IDisposable
     {
         var (link, room) = await _wormhole.AddRoomAsync(("a.txt", TestData.CreateBytes(10)));
 
-        await Assert.That(await _wormhole.CreateClient().DownloadAsync(link, _directory.FullPath, _ => false)).IsEmpty();
+        await Assert.That(await _wormhole.Client.DownloadAsync(link, _directory.FullPath, _ => false)).IsEmpty();
         await Assert.That(room.UsedDownloads).IsEqualTo(0);
     }
 
@@ -86,7 +86,7 @@ public sealed class DownloadTests : IDisposable
     {
         var (link, room) = await _wormhole.AddRoomAsync(("a.txt", TestData.CreateBytes(10)));
         var path = _directory.WriteFile("a.txt", [1]);
-        var client = _wormhole.CreateClient();
+        var client = _wormhole.Client;
 
         await Assert.That(() => client.DownloadAsync(link, _directory.FullPath)).Throws<IOException>();
         await Assert.That(await File.ReadAllBytesAsync(path)).IsEquivalentTo(new byte[] { 1 });
@@ -104,7 +104,7 @@ public sealed class DownloadTests : IDisposable
     {
         var (link, _) = await _wormhole.AddRoomAsync(("a.txt", [1]), ("a.txt", [2]), ("a.txt", [3]));
 
-        var saved = await _wormhole.CreateClient().DownloadAsync(link, _directory.FullPath);
+        var saved = await _wormhole.Client.DownloadAsync(link, _directory.FullPath);
 
         await Assert.That(_directory.ListFiles().SequenceEqual(["a (1).txt", "a (2).txt", "a.txt"])).IsTrue();
         await Assert.That(await File.ReadAllBytesAsync(saved[2].LocalPath)).IsEquivalentTo(new byte[] { 3 });
@@ -128,7 +128,7 @@ public sealed class DownloadTests : IDisposable
         var (link, room) = await _wormhole.AddRoomAsync((path, [1]), ("b.txt", [2]));
         var destination = _directory.GetPath("destination");
 
-        await Assert.That(() => _wormhole.CreateClient().DownloadAsync(link, destination)).Throws<WormholeException>();
+        await Assert.That(() => _wormhole.Client.DownloadAsync(link, destination)).Throws<WormholeException>();
         await Assert.That(_directory.ListFiles()).IsEmpty();
         await Assert.That(room.UsedDownloads).IsEqualTo(0);
     }
@@ -142,7 +142,7 @@ public sealed class DownloadTests : IDisposable
         var (link, room) = await _wormhole.AddRoomAsync(("a.txt", TestData.CreateBytes(200_000)));
         room.Pieces[0][150_000] ^= 1;
 
-        await Assert.That(() => _wormhole.CreateClient().DownloadAsync(link, _directory.FullPath)).Throws<WormholeException>();
+        await Assert.That(() => _wormhole.Client.DownloadAsync(link, _directory.FullPath)).Throws<WormholeException>();
         await Assert.That(_directory.ListFiles()).IsEmpty();
     }
 
@@ -159,7 +159,7 @@ public sealed class DownloadTests : IDisposable
             ? new HttpResponseMessage(HttpStatusCode.PartialContent) { Content = new BrokenContent(room.Pieces[0], 100_000) }
             : null;
 
-        var saved = await _wormhole.CreateClient().DownloadAsync(link, _directory.FullPath);
+        var saved = await _wormhole.Client.DownloadAsync(link, _directory.FullPath);
 
         await Assert.That((await File.ReadAllBytesAsync(saved[0].LocalPath)).AsSpan().SequenceEqual(data)).IsTrue();
         await Assert.That(_wormhole.CountRequests("/file/")).IsEqualTo(2);
@@ -175,7 +175,7 @@ public sealed class DownloadTests : IDisposable
         var (link, _) = await _wormhole.AddRoomAsync(("a.txt", [1]));
         _wormhole.Intercept = x => x.Contains("auth-download") ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) : null;
 
-        await Assert.That(() => _wormhole.CreateClient().DownloadAsync(link, _directory.FullPath)).Throws<WormholeException>();
+        await Assert.That(() => _wormhole.Client.DownloadAsync(link, _directory.FullPath)).Throws<WormholeException>();
         await Assert.That(_wormhole.CountRequests("auth-download")).IsEqualTo(1);
     }
 
@@ -188,7 +188,7 @@ public sealed class DownloadTests : IDisposable
         var (link, _) = await _wormhole.AddRoomAsync(("a.txt", [1]));
         _wormhole.Intercept = x => x.Contains("/file/") ? new HttpResponseMessage(HttpStatusCode.Unauthorized) : null;
 
-        await Assert.That(() => _wormhole.CreateClient().DownloadAsync(link, _directory.FullPath)).Throws<WormholeException>();
+        await Assert.That(() => _wormhole.Client.DownloadAsync(link, _directory.FullPath)).Throws<WormholeException>();
         await Assert.That(_wormhole.CountRequests("auth-download")).IsEqualTo(1);
     }
 
@@ -204,7 +204,7 @@ public sealed class DownloadTests : IDisposable
         var (link, room) = await _wormhole.AddRoomAsync(("a.txt", [1]));
         room.CloudState = cloudState;
 
-        await Assert.That(() => _wormhole.CreateClient().DownloadAsync(link, _directory.FullPath)).Throws<WormholeRoomNotReadyException>();
+        await Assert.That(() => _wormhole.Client.DownloadAsync(link, _directory.FullPath)).Throws<WormholeRoomNotReadyException>();
     }
 
     /// <summary>
@@ -217,7 +217,7 @@ public sealed class DownloadTests : IDisposable
         using var source = new CancellationTokenSource();
         var progress = new CallbackProgress(source.Cancel);
 
-        await Assert.That(() => _wormhole.CreateClient().DownloadAsync(link, _directory.FullPath, progress: progress, cancellationToken: source.Token))
+        await Assert.That(() => _wormhole.Client.DownloadAsync(link, _directory.FullPath, progress: progress, cancellationToken: source.Token))
             .Throws<OperationCanceledException>();
         await Assert.That(_directory.ListFiles()).IsEmpty();
     }

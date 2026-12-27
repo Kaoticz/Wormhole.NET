@@ -23,6 +23,20 @@ internal static class TestData
     }
 
     /// <summary>
+    /// Creates an owned room that expires in a day.
+    /// </summary>
+    /// <param name="roomId">The ID of the room.</param>
+    /// <returns>The room.</returns>
+    internal static WormholeRoom CreateRoom(string roomId)
+        => new(
+            new WormholeLink(roomId, "AAECAwQFBgcICQoLDA0ODw"),
+            $"writer-token-of-{roomId}",
+            DateTimeOffset.UtcNow,
+            DateTimeOffset.UtcNow.AddDays(1),
+            WormholeDownloadLimit.Hundred,
+            [new WormholeRoomFile("a.txt", 1234)]);
+
+    /// <summary>
     /// Encrypts file contents in memory.
     /// </summary>
     /// <param name="data">The contents.</param>

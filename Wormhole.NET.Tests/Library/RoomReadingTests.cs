@@ -19,7 +19,7 @@ public sealed class RoomReadingTests
         var (link, room) = await _wormhole.AddRoomAsync(("a.txt", _data), ("folder/empty.txt", Array.Empty<byte>()));
         room.UsedDownloads = 3;
 
-        var info = await _wormhole.CreateClient().GetRoomInfoAsync(link);
+        var info = await _wormhole.Client.GetRoomInfoAsync(link);
 
         await Assert.That(info.RoomId).IsEqualTo(link.RoomId);
         await Assert.That(info.Files.SequenceEqual([new WormholeRoomFile("a.txt", 1000), new WormholeRoomFile("folder/empty.txt", 0)])).IsTrue();
@@ -40,7 +40,7 @@ public sealed class RoomReadingTests
         room.EncryptedTorrentFile = null;
         room.CloudState = "not-started";
 
-        var info = await _wormhole.CreateClient().GetRoomInfoAsync(link);
+        var info = await _wormhole.Client.GetRoomInfoAsync(link);
 
         await Assert.That(info.Files).IsEmpty();
         await Assert.That(info.UploadState).IsEqualTo(WormholeUploadState.NotStarted);
@@ -52,7 +52,7 @@ public sealed class RoomReadingTests
     [Test]
     public async Task GoneRoomsAreReported()
     {
-        var client = _wormhole.CreateClient();
+        var client = _wormhole.Client;
         var (link, room) = await _wormhole.AddRoomAsync(("a.txt", _data));
         var unknownLink = new WormholeLink("unknown", link.SecretKey);
 
@@ -72,7 +72,7 @@ public sealed class RoomReadingTests
     [Test]
     public async Task WrongKeyIsReported()
     {
-        var client = _wormhole.CreateClient();
+        var client = _wormhole.Client;
         var (link, room) = await _wormhole.AddRoomAsync(("a.txt", _data));
         var wrongLink = new WormholeLink(link.RoomId, "AAECAwQFBgcICQoLDA0ODw");
 
@@ -91,7 +91,7 @@ public sealed class RoomReadingTests
     {
         var (link, room) = await _wormhole.AddRoomAsync(("a.txt", _data));
 
-        await _wormhole.CreateClient().DeleteAsync(link);
+        await _wormhole.Client.DeleteAsync(link);
 
         await Assert.That(room.IsDeleted).IsTrue();
     }
@@ -112,7 +112,7 @@ public sealed class RoomReadingTests
         var (link, _) = await _wormhole.AddRoomAsync(("a.txt", _data));
         _wormhole.Intercept = _ => FakeWormhole.Json(response);
 
-        await Assert.That(() => _wormhole.CreateClient().GetRoomInfoAsync(link)).Throws<WormholeProtocolException>();
+        await Assert.That(() => _wormhole.Client.GetRoomInfoAsync(link)).Throws<WormholeProtocolException>();
     }
 
     /// <summary>
@@ -124,7 +124,7 @@ public sealed class RoomReadingTests
         var (link, room) = await _wormhole.AddRoomAsync(("a.txt", _data));
         room.CloudState = "teleporting";
 
-        await Assert.That(() => _wormhole.CreateClient().GetRoomInfoAsync(link)).Throws<WormholeProtocolException>();
+        await Assert.That(() => _wormhole.Client.GetRoomInfoAsync(link)).Throws<WormholeProtocolException>();
     }
 
     /// <summary>
@@ -139,7 +139,7 @@ public sealed class RoomReadingTests
     {
         var (link, _) = await _wormhole.AddRoomAsync(("a.txt", _data));
         _wormhole.Intercept = _ => failures-- > 0 ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) : null;
-        var client = _wormhole.CreateClient();
+        var client = _wormhole.Client;
 
         if (succeeds)
             await Assert.That(await client.ExistsAsync(link)).IsTrue();
@@ -156,7 +156,7 @@ public sealed class RoomReadingTests
         var (link, _) = await _wormhole.AddRoomAsync(("a.txt", _data));
         _wormhole.Intercept = _ => throw new HttpRequestException("No network.");
 
-        var exception = await Assert.That(() => _wormhole.CreateClient().ExistsAsync(link)).Throws<WormholeException>();
+        var exception = await Assert.That(() => _wormhole.Client.ExistsAsync(link)).Throws<WormholeException>();
 
         await Assert.That(exception?.InnerException).IsTypeOf<HttpRequestException>();
     }
@@ -169,6 +169,6 @@ public sealed class RoomReadingTests
     {
         var (link, _) = await _wormhole.AddRoomAsync(("a.txt", _data));
 
-        await Assert.That(() => _wormhole.CreateClient().ExistsAsync(link, new CancellationToken(true))).Throws<OperationCanceledException>();
+        await Assert.That(() => _wormhole.Client.ExistsAsync(link, new CancellationToken(true))).Throws<OperationCanceledException>();
     }
 }
