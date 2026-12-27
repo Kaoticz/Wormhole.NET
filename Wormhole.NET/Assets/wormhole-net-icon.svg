@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Wormhole.NET">
+<rect width="512" height="512" rx="112" fill="#17112F"/>
+<g fill="none" stroke-linecap="round">
+<circle cx="256" cy="256" r="180" stroke="#6D3FF2" stroke-width="34" stroke-dasharray="911 220" transform="rotate(-20 256 256)"/>
+<circle cx="246" cy="246" r="128" stroke="#8B7BFF" stroke-width="28" stroke-dasharray="648 156" transform="rotate(70 246 246)"/>
+<circle cx="237" cy="237" r="82" stroke="#4DA6FF" stroke-width="22" stroke-dasharray="405 110" transform="rotate(160 237 237)"/>
+<circle cx="231" cy="231" r="43" stroke="#3CE6D5" stroke-width="16" stroke-dasharray="205 65" transform="rotate(250 231 231)"/>
+</g>
+<circle cx="229" cy="229" r="14" fill="#FFFFFF"/>
+</svg>
