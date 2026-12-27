@@ -1,0 +1,26 @@
+name: ".NET"
+
+# Provides the README badge. The tests themselves are in tests.yml: this only mirrors
+# the result they had in the latest "Publish Nightly" run, without running them again.
+on:
+  workflow_run:
+    workflows: [ "Publish Nightly" ]
+    types: [ completed ]
+    branches: [ main ]
+
+permissions:
+  actions: read
+
+jobs:
+  report:
+    name: "Report Result"
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Read the test results"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOBS_URL: repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}/jobs
+        run: |
+          results=$(gh api --paginate "$JOBS_URL" --jq '.jobs[] | select(.name | test("^Tests / (Windows|Linux|macOS)$")) | "\(.name): \(.conclusion)"')
+          echo "$results"
+          [[ "$(grep -c ': success$' <<< "$results")" -eq 3 ]]

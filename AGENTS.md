@@ -29,6 +29,16 @@ The solution and project folders sit at the repository root. Don't add `src/` or
 | `Wormhole.NET.Cli/` | Argument parsing, output and the history file location. It calls the library and holds no protocol code |
 | `Wormhole.NET.Tests/` | The only test project, with `Library/`, `Cli/` and `Live/` folders |
 
+## Versions and Publishing
+
+- The version is `VersionPrefix` in `Directory.Build.props`, along with `AssemblyFileVersion`. Change both together. NuGet drops the last part when it is zero.
+- `tests.yml` runs on pull requests, and the two publish workflows call it before publishing anything.
+- `publish_nightly.yml` publishes a nightly `Wormhole.NET` package on every push to `main`, unless the message of the last commit contains `[nuget-skip]`.
+- `publish_release.yml` runs when a GitHub release is published. The tag must match the version. It uploads the CLI binaries, then publishes `Wormhole.NET` and `wormhole-net-cli`.
+- `dotnet.yml` and `codeql.yml` only provide the README badges. They depend on the names of the nightly workflow and of the jobs in `tests.yml`.
+- Don't rename the publish workflow files: NuGet's Trusted Publishing is tied to their names.
+- Each package has its own `README.md` and `Assets/`. They use absolute links, because NuGet doesn't resolve relative ones. Keep them in line with the root `README.md`.
+
 ## Protocol and Secrets
 
 - Wormhole's API is undocumented and can change. Keep every endpoint, header and wire type in the library's protocol code, and update the protocol reference in `docs/PLAN.md` when behaviour differs.

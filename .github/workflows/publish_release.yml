@@ -1,0 +1,174 @@
+name: "Publish Release"
+
+on:
+  release:
+    types: [ published ]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_VERSIONS: |
+    10.x
+    11.x
+  TARGET_FRAMEWORK: "net11.0"
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  # The binaries are versioned by Directory.Build.props and the NuGet packages by the tag, so both must agree.
+  check_version:
+    name: "Check Version"
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout"
+        uses: "actions/checkout@v7"
+
+      - name: "Compare the release tag with Directory.Build.props"
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          props_version=$(sed -n 's|.*<VersionPrefix>\(.*\)</VersionPrefix>.*|\1|p' Directory.Build.props)
+
+          # NuGet treats 1.2.3.0 and 1.2.3 as the same version.
+          normalize() { sed -E 's/^([0-9]+\.[0-9]+\.[0-9]+)\.0$/\1/' <<< "$1"; }
+
+          if [[ -z "$props_version" || "$(normalize "$TAG")" != "$(normalize "$props_version")" ]]; then
+            echo "::error::Release tag '$TAG' does not match version '$props_version' in Directory.Build.props."
+            exit 1
+          fi
+
+  tests:
+    name: "Tests"
+    needs: check_version
+    uses: ./.github/workflows/tests.yml
+    permissions:
+      actions: read
+      contents: read
+      security-events: write # Required for CodeQL
+
+  publish_binaries:
+    name: "Publish Binaries (${{ matrix.rid }})"
+    needs: tests
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - rid: win
+            os: windows-latest
+          - rid: linux
+            os: ubuntu-latest
+          - rid: osx
+            os: macos-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: "Checkout"
+        uses: "actions/checkout@v7"
+
+      - name: "Setup .NET"
+        uses: "actions/setup-dotnet@v6"
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSIONS }}
+
+      - name: "Publish"
+        run: |
+          for arch in x64 arm64; do
+            dotnet publish ./Wormhole.NET.Cli/Wormhole.NET.Cli.csproj --self-contained -c Release -f "$TARGET_FRAMEWORK" -r "${{ matrix.rid }}-$arch" -o "build/Wormhole.NET_${{ matrix.rid }}-$arch"
+          done
+
+      - name: "Package"
+        run: |
+          mkdir zips
+          cd build
+          for dir in *; do
+            if [[ "$RUNNER_OS" == "Windows" ]]; then
+              7z a -tzip "../zips/$dir.zip" "$dir"
+            else
+              zip -r9 "../zips/$dir.zip" "$dir" # Preserves the executable permission
+            fi
+          done
+
+      - name: "Upload Packages To Github Release"
+        uses: "ncipollo/release-action@v1.21.0"
+        with:
+          allowUpdates: true
+          artifactErrorsFailBuild: true
+          artifacts: "zips/*"
+          token: ${{ secrets.REPO_GITHUB_TOKEN }}
+          tag: ${{ github.event.release.tag_name }}
+          omitBodyDuringUpdate: true
+          omitNameDuringUpdate: true
+
+  # NuGet versions can't be overwritten, so they are only published after all binaries succeed.
+  publish_nuget:
+    needs: publish_binaries
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Required for NuGet Trusted Publishing
+    steps:
+      - name: "Checkout"
+        uses: "actions/checkout@v7"
+
+      - name: "Setup .NET"
+        uses: "actions/setup-dotnet@v6"
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSIONS }}
+
+      - name: "Build Nuget Packages"
+        run: |
+          mkdir build
+          dotnet pack ./Wormhole.NET/Wormhole.NET.csproj --include-symbols -p:SymbolPackageFormat=snupkg -p:Version='${{ github.event.release.tag_name }}' -c Release -o build
+
+      # NuGet's Trusted Publishing policy is tied to this file's name, so this step must stay in this file.
+      - name: "Login to NuGet"
+        id: nuget_login
+        uses: "NuGet/login@v1"
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: "Publish Nuget Packages"
+        run: "dotnet nuget push \"build/*\" -k ${{ steps.nuget_login.outputs.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json"
+
+      - name: "Upload Nuget Packages To Github Release"
+        uses: "ncipollo/release-action@v1.21.0"
+        with:
+          allowUpdates: true
+          artifactErrorsFailBuild: true
+          artifacts: "build/*"
+          token: ${{ secrets.REPO_GITHUB_TOKEN }}
+          tag: ${{ github.event.release.tag_name }}
+          omitBodyDuringUpdate: true
+          omitNameDuringUpdate: true
+
+  publish_cli:
+    needs: publish_nuget
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Required for NuGet Trusted Publishing
+    steps:
+      - name: "Checkout"
+        uses: "actions/checkout@v7"
+
+      - name: "Setup .NET"
+        uses: "actions/setup-dotnet@v6"
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSIONS }}
+
+      - name: "Create the package"
+        run: |
+          mkdir -p build-cli
+          dotnet pack ./Wormhole.NET.Cli/Wormhole.NET.Cli.csproj -p:PublishTrimmed=false -p:PublishSingleFile=false -p:Version='${{ github.event.release.tag_name }}' -c Release -o build-cli
+
+      - name: "Login to NuGet"
+        id: nuget_login
+        uses: "NuGet/login@v1"
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: "Upload the tool to NuGet"
+        run: dotnet nuget push "build-cli/*" -k ${{ steps.nuget_login.outputs.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json

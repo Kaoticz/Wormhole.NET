@@ -1,0 +1,120 @@
+name: "Tests"
+
+# Runs directly on pull requests. The publish workflows call it before publishing anything.
+on:
+  pull_request:
+    branches: [ main ]
+    types: [ opened, synchronize, reopened, ready_for_review ]
+  workflow_call:
+
+# New pushes to a pull request cancel its older runs. All other runs get a unique group.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  # The job names below are read by the badge workflows (dotnet.yml and codeql.yml).
+  test:
+    name: ${{ matrix.name }}
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: "Windows"
+            os: windows-latest
+          - name: "Linux"
+            os: ubuntu-latest
+          - name: "macOS"
+            os: macos-latest
+
+    steps:
+      - name: "Checkout"
+        uses: "actions/checkout@v7"
+
+      - name: "Setup .NET"
+        uses: "actions/setup-dotnet@v6"
+        with:
+          dotnet-version: |
+            10.x
+            11.x
+
+      - name: "Restore dependencies"
+        run: dotnet restore Wormhole.NET.sln
+
+      - name: "Build"
+        run: dotnet build Wormhole.NET.sln --no-restore -c Release
+
+      # The live tests, which contact the real service, are skipped because WORMHOLE_LIVE_TESTS is not set.
+      - name: "Test"
+        run: dotnet test Wormhole.NET.sln --no-build -c Release
+
+  # Packs the CLI with the same options as publish_release.yml, so packaging errors are found before anything is published.
+  cli_package:
+    name: "CLI Package"
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    env:
+      PACKAGE_VERSION: "0.0.0-ci" # Never published, so the tool can only be installed from the local package.
+
+    steps:
+      - name: "Checkout"
+        uses: "actions/checkout@v7"
+
+      - name: "Setup .NET"
+        uses: "actions/setup-dotnet@v6"
+        with:
+          dotnet-version: |
+            10.x
+            11.x
+
+      - name: "Create the package"
+        run: |
+          mkdir -p build-cli
+          dotnet pack ./Wormhole.NET.Cli/Wormhole.NET.Cli.csproj -p:PublishTrimmed=false -p:PublishSingleFile=false -p:Version="$PACKAGE_VERSION" -c Release -o build-cli
+
+      - name: "Install and run the tool"
+        run: |
+          dotnet tool install wormhole-net-cli --version "$PACKAGE_VERSION" --tool-path cli-tool --add-source "$PWD/build-cli"
+          [[ "$(./cli-tool/wormhole --version)" == "$PACKAGE_VERSION" ]]
+          [[ "$(./cli-tool/wormhole list --json)" == "[]" ]] # An empty history needs no network.
+
+  codeql:
+    name: "CodeQL"
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+    steps:
+      - name: "Checkout"
+        uses: "actions/checkout@v7"
+
+      - name: "Setup .NET"
+        uses: "actions/setup-dotnet@v6"
+        with:
+          dotnet-version: "11.x"
+
+      - name: "Initialize CodeQL"
+        uses: "github/codeql-action/init@v4"
+        with:
+          languages: csharp
+
+      - name: "Autobuild"
+        uses: "github/codeql-action/autobuild@v4"
+
+      # The explicit category keeps results comparable across the workflows that call this one.
+      - name: "Perform CodeQL Analysis"
+        uses: "github/codeql-action/analyze@v4"
+        with:
+          category: "/language:csharp"

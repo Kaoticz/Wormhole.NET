@@ -68,10 +68,10 @@ public sealed class UploadHistoryTests : IDisposable
     [Test]
     public async Task ExpiredRoomsAreRemovedAsync()
     {
-        var room = TestData.CreateRoom("first") with { ExpiresAt = DateTimeOffset.UtcNow.AddMilliseconds(300) };
+        var room = TestData.CreateRoom("first") with { ExpiresAt = DateTimeOffset.UtcNow.AddSeconds(1) };
         await _history.SaveAsync(room);
         await Assert.That(await File.ReadAllTextAsync(_filePath)).Contains(room.Link.SecretKey);
-        await Task.Delay(TimeSpan.FromMilliseconds(400));
+        await Task.Delay(TimeSpan.FromMilliseconds(1100));
 
         await Assert.That(await _history.ListAsync()).IsEmpty();
         await Assert.That(await File.ReadAllTextAsync(_filePath)).DoesNotContain(room.Link.SecretKey);
