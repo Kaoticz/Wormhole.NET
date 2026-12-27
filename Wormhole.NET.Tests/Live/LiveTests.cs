@@ -32,7 +32,7 @@ public sealed class LiveTests : IDisposable
     /// Uploads a folder, reads it, downloads it whole and in part, changes its expiry and deletes it.
     /// </summary>
     [Test]
-    public async Task RoomLifecycle()
+    public async Task RoomLifecycleAsync()
     {
         var data = TestData.CreateBytes(70_000);
         _directory.WriteFile("source/a.bin", data);
@@ -56,7 +56,7 @@ public sealed class LiveTests : IDisposable
             await Assert.That(all).Count().IsEqualTo(3);
             await Assert.That((await File.ReadAllBytesAsync(_directory.GetPath("all/source/a.bin"))).AsSpan().SequenceEqual(data)).IsTrue();
 
-            var some = await _client.DownloadAsync(room.Link, _directory.GetPath("some"), x => x.Path.EndsWith("ação.txt"));
+            var some = await _client.DownloadAsync(room.Link, _directory.GetPath("some"), x => x.Path.EndsWith("ação.txt", StringComparison.Ordinal));
             await Assert.That(await File.ReadAllBytesAsync(some[0].LocalPath)).IsEquivalentTo(new byte[] { 1, 2, 3 });
             await Assert.That((await _client.GetRoomInfoAsync(room.Link)).RemainingDownloads).IsEqualTo(3);
 
@@ -77,7 +77,7 @@ public sealed class LiveTests : IDisposable
     /// Recognizes a wrong key, and a limit that ends the room.
     /// </summary>
     [Test]
-    public async Task RoomFailures()
+    public async Task RoomFailuresAsync()
     {
         var room = await _client.UploadAsync([WormholeFile.FromPath(_directory.WriteFile("a.txt", [1]))]);
 

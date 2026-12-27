@@ -11,7 +11,7 @@ namespace Wormhole.Cli.Output;
 internal sealed class CliConsole
 {
     // Wide enough to keep a table row on one line when the output goes to a file or another program.
-    private const int RedirectedWidth = 1000;
+    private const int _redirectedWidth = 1000;
 
     private readonly TextReader _input;
     private readonly TextWriter _output;
@@ -41,7 +41,7 @@ internal sealed class CliConsole
         _richError = AnsiConsole.Create(new AnsiConsoleSettings { Out = new AnsiConsoleOutput(error) });
 
         if (isOutputRedirected)
-            _richOutput.Profile.Width = RedirectedWidth;
+            _richOutput.Profile.Width = _redirectedWidth;
     }
 
     /// <summary>

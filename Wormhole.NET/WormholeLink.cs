@@ -9,7 +9,7 @@ namespace Wormhole;
 /// </summary>
 public sealed record WormholeLink : IParsable<WormholeLink>
 {
-    private const string Host = "wormhole.app";
+    private const string _host = "wormhole.app";
 
     /// <summary>
     /// Gets the ID of the room.
@@ -73,7 +73,7 @@ public sealed record WormholeLink : IParsable<WormholeLink>
         if (!Uri.TryCreate(s?.Trim(), UriKind.Absolute, out var uri)
             || uri.Scheme != Uri.UriSchemeHttps
             || !uri.IsDefaultPort
-            || uri.Host != Host)
+            || uri.Host != _host)
         {
             return false;
         }
@@ -100,7 +100,7 @@ public sealed record WormholeLink : IParsable<WormholeLink>
     /// </summary>
     /// <returns>The text of the link, including the secret key.</returns>
     public override string ToString()
-        => $"https://{Host}/{RoomId}#{SecretKey}";
+        => $"https://{_host}/{RoomId}#{SecretKey}";
 
     /// <summary>
     /// Checks that a text has the form of a room ID.

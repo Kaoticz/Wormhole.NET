@@ -11,9 +11,9 @@ namespace Wormhole.Torrents;
 /// <param name="Layout">How the joined files are cut into pieces.</param>
 internal sealed record RoomTorrent(IReadOnlyList<TorrentFile> Files, PieceLayout Layout)
 {
-    private const string TrackerUrl = "wss://wormhole.app/websocket";
-    private const string MultiFileName = "torrent";
-    private const int NonceLength = 16;
+    private const string _trackerUrl = "wss://wormhole.app/websocket";
+    private const string _multiFileName = "torrent";
+    private const int _nonceLength = 16;
 
     /// <summary>
     /// Writes a new torrent.
@@ -32,7 +32,7 @@ internal sealed record RoomTorrent(IReadOnlyList<TorrentFile> Files, PieceLayout
         var info = new Dictionary<string, object>
         {
             // Wormhole refuses an info hash that another room already used, so every torrent is made unique.
-            ["nonce"] = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(NonceLength)),
+            ["nonce"] = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(_nonceLength)),
             ["piece length"] = (long)layout.PieceLength,
             ["pieces"] = pieceHashes
                 .SelectMany(x => x)
@@ -42,7 +42,7 @@ internal sealed record RoomTorrent(IReadOnlyList<TorrentFile> Files, PieceLayout
 
         if (IsMultiFile(files))
         {
-            info["name"] = MultiFileName;
+            info["name"] = _multiFileName;
             info["files"] = files
                 .Select(CreateFileEntry)
                 .ToArray();
@@ -55,8 +55,8 @@ internal sealed record RoomTorrent(IReadOnlyList<TorrentFile> Files, PieceLayout
 
         var torrent = Bencode.Encode(new Dictionary<string, object>
         {
-            ["announce"] = TrackerUrl,
-            ["announce-list"] = new object[] { new object[] { TrackerUrl } },
+            ["announce"] = _trackerUrl,
+            ["announce-list"] = new object[] { new object[] { _trackerUrl } },
             ["creation date"] = createdAt.ToUnixTimeSeconds(),
             ["info"] = info,
             ["private"] = 1L,

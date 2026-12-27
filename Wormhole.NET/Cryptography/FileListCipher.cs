@@ -12,9 +12,9 @@ namespace Wormhole.Cryptography;
 internal static class FileListCipher
 {
     // The built-in AesGcm only accepts 12 bytes, which is why BouncyCastle is used here.
-    private const int IvLength = 16;
-    private const int TagLength = 16;
-    private const int BitsPerByte = 8;
+    private const int _ivLength = 16;
+    private const int _tagLength = 16;
+    private const int _bitsPerByte = 8;
 
     /// <summary>
     /// Encrypts a file list with a fresh IV.
@@ -24,7 +24,7 @@ internal static class FileListCipher
     /// <returns>The encrypted file list.</returns>
     internal static byte[] Encrypt(byte[] fileList, byte[] key)
     {
-        var iv = RandomNumberGenerator.GetBytes(IvLength);
+        var iv = RandomNumberGenerator.GetBytes(_ivLength);
         var encrypted = Process(true, key, iv, fileList);
 
         return [.. iv, .. encrypted];
@@ -39,12 +39,12 @@ internal static class FileListCipher
     /// <exception cref="WormholeProtocolException">Thrown when the data is too short or was altered.</exception>
     internal static byte[] Decrypt(byte[] encryptedFileList, byte[] key)
     {
-        if (encryptedFileList.Length < IvLength + TagLength)
+        if (encryptedFileList.Length < _ivLength + _tagLength)
             throw new WormholeProtocolException("The room's file list is too short.");
 
         try
         {
-            return Process(false, key, encryptedFileList[..IvLength], encryptedFileList[IvLength..]);
+            return Process(false, key, encryptedFileList[.._ivLength], encryptedFileList[_ivLength..]);
         }
         catch (InvalidCipherTextException ex)
         {
@@ -64,7 +64,7 @@ internal static class FileListCipher
     private static byte[] Process(bool encrypt, byte[] key, byte[] iv, byte[] input)
     {
         var cipher = new GcmBlockCipher(new AesEngine());
-        cipher.Init(encrypt, new AeadParameters(new KeyParameter(key), TagLength * BitsPerByte, iv));
+        cipher.Init(encrypt, new AeadParameters(new KeyParameter(key), _tagLength * _bitsPerByte, iv));
 
         var output = new byte[cipher.GetOutputSize(input.Length)];
         var written = cipher.ProcessBytes(input, 0, input.Length, output, 0);

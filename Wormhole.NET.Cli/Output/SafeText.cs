@@ -8,8 +8,8 @@ namespace Wormhole.Cli.Output;
 /// </summary>
 internal static partial class SafeText
 {
-    private const char Replacement = '\uFFFD';
-    private const double UnitSize = 1000;
+    private const char _replacement = '\uFFFD';
+    private const double _unitSize = 1000;
 
     private static readonly string[] _units = ["B", "kB", "MB", "GB", "TB"];
 
@@ -20,7 +20,7 @@ internal static partial class SafeText
     /// <param name="text">The text.</param>
     /// <returns>The safe text.</returns>
     internal static string Clean(string text)
-        => string.Concat(text.Select(x => IsHidden(x) ? Replacement : x));
+        => string.Concat(text.Select(x => IsHidden(x) ? _replacement : x));
 
     /// <summary>
     /// Prepares an error message. It may repeat what the user typed, so secret keys are left out.
@@ -40,9 +40,9 @@ internal static partial class SafeText
         var size = (double)bytes;
         var unit = 0;
 
-        while (size >= UnitSize && unit < _units.Length - 1)
+        while (size >= _unitSize && unit < _units.Length - 1)
         {
-            size /= UnitSize;
+            size /= _unitSize;
             unit++;
         }
 

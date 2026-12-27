@@ -10,7 +10,7 @@ namespace Wormhole.Torrents;
 internal static class Bencode
 {
     // Torrents nest a handful of levels. The limit stops hostile data from overflowing the stack.
-    private const int MaxDepth = 32;
+    private const int _maxDepth = 32;
 
     /// <summary>
     /// Writes a value.
@@ -104,7 +104,7 @@ internal static class Bencode
     /// <exception cref="FormatException">Thrown when the data is malformed.</exception>
     private static object Read(ReadOnlySpan<byte> data, ref int position, int depth)
     {
-        if (depth > MaxDepth)
+        if (depth > _maxDepth)
             throw CreateFormatException();
 
         switch (Peek(data, position))

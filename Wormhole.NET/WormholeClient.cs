@@ -13,7 +13,7 @@ namespace Wormhole;
 public sealed class WormholeClient : IWormholeClient
 {
     // Matches the website.
-    private const int UploadConcurrency = 5;
+    private const int _uploadConcurrency = 5;
 
     private static readonly TimeSpan _onlineSignalInterval = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan _cleanupTimeout = TimeSpan.FromSeconds(10);
@@ -525,7 +525,7 @@ public sealed class WormholeClient : IWormholeClient
     {
         var reporter = new ProgressReporter(progress, WormholeTransferStage.Uploading, contents.Layout.TotalLength);
         var authorizations = new ConcurrentBag<UploadAuthorization>();
-        var options = new ParallelOptions { MaxDegreeOfParallelism = UploadConcurrency, CancellationToken = cancellationToken };
+        var options = new ParallelOptions { MaxDegreeOfParallelism = _uploadConcurrency, CancellationToken = cancellationToken };
 
         await Parallel.ForEachAsync(contents.ReadPiecesAsync(cancellationToken), options, async (piece, pieceToken) =>
         {

@@ -3,9 +3,9 @@ namespace Wormhole.Tests.Live;
 /// <summary>
 /// Skips tests that contact the real service unless they are asked for.
 /// </summary>
-internal sealed class LiveOnlyAttribute() : SkipAttribute($"Set {VariableName}=1 to contact the real service.")
+internal sealed class LiveOnlyAttribute() : SkipAttribute($"Set {_variableName}=1 to contact the real service.")
 {
-    private const string VariableName = "WORMHOLE_LIVE_TESTS";
+    private const string _variableName = "WORMHOLE_LIVE_TESTS";
 
     /// <summary>
     /// Decides whether to skip a test.
@@ -13,5 +13,5 @@ internal sealed class LiveOnlyAttribute() : SkipAttribute($"Set {VariableName}=1
     /// <param name="context">The test.</param>
     /// <returns><see langword="true"/> to skip it.</returns>
     public override Task<bool> ShouldSkip(TestRegisteredContext context)
-        => Task.FromResult(Environment.GetEnvironmentVariable(VariableName) is not "1");
+        => Task.FromResult(Environment.GetEnvironmentVariable(_variableName) is not "1");
 }

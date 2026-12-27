@@ -10,10 +10,10 @@ namespace Wormhole.Protocol;
 /// <param name="httpClient">The HTTP client used for every request.</param>
 internal sealed class PieceStorage(HttpClient httpClient)
 {
-    private const string BucketName = "socket-dev-prod";
-    private const string AuthorizationHeader = "Authorization";
-    private const string FileNameHeader = "X-Bz-File-Name";
-    private const string HashHeader = "X-Bz-Content-Sha1";
+    private const string _bucketName = "socket-dev-prod";
+    private const string _authorizationHeader = "Authorization";
+    private const string _fileNameHeader = "X-Bz-File-Name";
+    private const string _hashHeader = "X-Bz-Content-Sha1";
 
     private readonly HttpClient _httpClient = httpClient;
 
@@ -37,9 +37,9 @@ internal sealed class PieceStorage(HttpClient httpClient)
         CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, authorization.UploadUrl);
-        request.Headers.TryAddWithoutValidation(AuthorizationHeader, authorization.AuthorizationToken);
-        request.Headers.TryAddWithoutValidation(FileNameHeader, $"{roomId}/{index}");
-        request.Headers.TryAddWithoutValidation(HashHeader, Convert.ToHexStringLower(hash));
+        request.Headers.TryAddWithoutValidation(_authorizationHeader, authorization.AuthorizationToken);
+        request.Headers.TryAddWithoutValidation(_fileNameHeader, $"{roomId}/{index}");
+        request.Headers.TryAddWithoutValidation(_hashHeader, Convert.ToHexStringLower(hash));
         request.Content = new ReadOnlyMemoryContent(data);
         request.Content.Headers.ContentType = new MediaTypeHeaderValue(MediaTypeNames.Application.Octet);
 
@@ -71,8 +71,8 @@ internal sealed class PieceStorage(HttpClient httpClient)
         int length,
         CancellationToken cancellationToken)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(authorization.DownloadUrl, $"/file/{BucketName}/{roomId}/{index}"));
-        request.Headers.TryAddWithoutValidation(AuthorizationHeader, authorization.AuthorizationToken);
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(authorization.DownloadUrl, $"/file/{_bucketName}/{roomId}/{index}"));
+        request.Headers.TryAddWithoutValidation(_authorizationHeader, authorization.AuthorizationToken);
         request.Headers.Range = new RangeHeaderValue(offset, offset + length - 1);
 
         var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);

@@ -20,7 +20,7 @@ public sealed class UploadTests : IDisposable
     /// Uploads a folder and downloads it again, byte for byte.
     /// </summary>
     [Test]
-    public async Task FolderSurvivesRoundTrip()
+    public async Task FolderSurvivesRoundTripAsync()
     {
         var sizes = new[] { 0, 1, 65_518, 65_519, 65_520, 11_000_000 };
 
@@ -54,7 +54,7 @@ public sealed class UploadTests : IDisposable
     /// Uploads a room of empty files, which still has contents: the headers.
     /// </summary>
     [Test]
-    public async Task UploadsEmptyFile()
+    public async Task UploadsEmptyFileAsync()
     {
         var room = await _wormhole.Client.UploadAsync([WormholeFile.FromStream("empty.txt", 0, () => new MemoryStream())]);
         var info = await _wormhole.Client.GetRoomInfoAsync(room.Link);
@@ -67,7 +67,7 @@ public sealed class UploadTests : IDisposable
     /// Sets the chosen expiry and returns what the service holds.
     /// </summary>
     [Test]
-    public async Task UploadSetsExpiry()
+    public async Task UploadSetsExpiryAsync()
     {
         var file = WormholeFile.FromStream("a.txt", 1, () => new MemoryStream([1]));
 
@@ -86,7 +86,7 @@ public sealed class UploadTests : IDisposable
     /// Keeps secrets out of the text of a room.
     /// </summary>
     [Test]
-    public async Task RoomTextHasNoSecrets()
+    public async Task RoomTextHasNoSecretsAsync()
     {
         var room = await _wormhole.Client.UploadAsync([WormholeFile.FromStream("a.txt", 1, () => new MemoryStream([1]))]);
 
@@ -98,7 +98,7 @@ public sealed class UploadTests : IDisposable
     /// Refuses an upload over the server limit, says both sizes and deletes the room.
     /// </summary>
     [Test]
-    public async Task TooLargeUploadIsRefused()
+    public async Task TooLargeUploadIsRefusedAsync()
     {
         _wormhole.MaxCloudSize = 20_000;
         var file = WormholeFile.FromStream("a.bin", 30_000, () => throw new InvalidOperationException("The file must not be read."));
@@ -118,7 +118,7 @@ public sealed class UploadTests : IDisposable
     [Arguments(100)]
     [Arguments(99)]
     [Arguments(101)]
-    public async Task ChangedFileIsNotSent(int secondLength)
+    public async Task ChangedFileIsNotSentAsync(int secondLength)
     {
         var opened = 0;
         var file = WormholeFile.FromStream("a.bin", 100, () => new MemoryStream(opened++ is 0 ? new byte[100] : TestData.CreateBytes(secondLength)));
@@ -136,10 +136,10 @@ public sealed class UploadTests : IDisposable
     [Test]
     [Arguments(HttpStatusCode.ServiceUnavailable)]
     [Arguments(HttpStatusCode.Unauthorized)]
-    public async Task FailedPieceUsesAnotherAddress(HttpStatusCode statusCode)
+    public async Task FailedPieceUsesAnotherAddressAsync(HttpStatusCode statusCode)
     {
         var failures = 0;
-        _wormhole.Intercept = x => x.StartsWith("POST /") && !x.Contains("/api/") && failures++ is 0 ? new HttpResponseMessage(statusCode) : null;
+        _wormhole.Intercept = x => x.StartsWith("POST /", StringComparison.Ordinal) && !x.Contains("/api/") && failures++ is 0 ? new HttpResponseMessage(statusCode) : null;
 
         var room = await _wormhole.Client.UploadAsync([WormholeFile.FromStream("a.txt", 1, () => new MemoryStream([1]))]);
 
@@ -151,9 +151,9 @@ public sealed class UploadTests : IDisposable
     /// Reports the original error and deletes the room when the storage keeps failing.
     /// </summary>
     [Test]
-    public async Task FailedUploadDeletesRoom()
+    public async Task FailedUploadDeletesRoomAsync()
     {
-        _wormhole.Intercept = x => x.StartsWith("POST /") && !x.Contains("/api/") ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) : null;
+        _wormhole.Intercept = x => x.StartsWith("POST /", StringComparison.Ordinal) && !x.Contains("/api/") ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) : null;
         var file = WormholeFile.FromStream("a.bin", 30_000_000, () => new MemoryStream(new byte[30_000_000]));
 
         await Assert.That(() => _wormhole.Client.UploadAsync([file])).Throws<WormholeException>();
@@ -164,7 +164,7 @@ public sealed class UploadTests : IDisposable
     /// Deletes the room when the upload is cancelled.
     /// </summary>
     [Test]
-    public async Task CancelledUploadDeletesRoom()
+    public async Task CancelledUploadDeletesRoomAsync()
     {
         using var source = new CancellationTokenSource();
         var file = WormholeFile.FromStream("a.bin", 6_000_000, () => new MemoryStream(new byte[6_000_000]));
@@ -178,7 +178,7 @@ public sealed class UploadTests : IDisposable
     /// Accepts an upload that had ended although the answer was lost.
     /// </summary>
     [Test]
-    public async Task LostFinishAnswerIsAccepted()
+    public async Task LostFinishAnswerIsAcceptedAsync()
     {
         var lost = false;
         _wormhole.Intercept = x =>
@@ -200,7 +200,7 @@ public sealed class UploadTests : IDisposable
     /// Refuses invalid arguments without contacting the service.
     /// </summary>
     [Test]
-    public async Task InvalidArgumentsAreRefused()
+    public async Task InvalidArgumentsAreRefusedAsync()
     {
         var file = WormholeFile.FromStream("a.txt", 1, () => new MemoryStream([1]));
 
@@ -217,7 +217,7 @@ public sealed class UploadTests : IDisposable
     /// Changes one part of the expiry and leaves the other alone.
     /// </summary>
     [Test]
-    public async Task UpdateExpiryChangesOnePart()
+    public async Task UpdateExpiryChangesOnePartAsync()
     {
         var room = await _wormhole.Client.UploadAsync([WormholeFile.FromStream("a.txt", 1, () => new MemoryStream([1]))]);
 
@@ -232,7 +232,7 @@ public sealed class UploadTests : IDisposable
     /// Reports a room that the new expiry ended, and arguments or tokens that are wrong.
     /// </summary>
     [Test]
-    public async Task UpdateExpiryReportsFailures()
+    public async Task UpdateExpiryReportsFailuresAsync()
     {
         var room = await _wormhole.Client.UploadAsync([WormholeFile.FromStream("a.txt", 1, () => new MemoryStream([1]))]);
         _wormhole.Rooms[room.Link.RoomId].UsedDownloads = 5;

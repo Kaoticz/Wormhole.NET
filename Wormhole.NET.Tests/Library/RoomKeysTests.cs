@@ -15,14 +15,14 @@ public sealed class RoomKeysTests
     /// Derives the same reader token as <c>wormhole-crypto</c>.
     /// </summary>
     [Test]
-    public async Task ReaderTokenMatchesWormholeCrypto()
+    public async Task ReaderTokenMatchesWormholeCryptoAsync()
         => await Assert.That(_keys.ReaderToken).IsEqualTo(_fixture.ReaderToken);
 
     /// <summary>
     /// Decrypts a file list encrypted by <c>wormhole-crypto</c>.
     /// </summary>
     [Test]
-    public async Task DecryptsWormholeCryptoFileList()
+    public async Task DecryptsWormholeCryptoFileListAsync()
     {
         var fileList = FileListCipher.Decrypt(_fixture.EncryptedFileList, _keys.FileListKey);
 
@@ -33,7 +33,7 @@ public sealed class RoomKeysTests
     /// Decrypts its own output, which differs each time because the IV is fresh.
     /// </summary>
     [Test]
-    public async Task FileListSurvivesRoundTripWithFreshIv()
+    public async Task FileListSurvivesRoundTripWithFreshIvAsync()
     {
         var fileList = TestData.CreateBytes(1000);
         var first = FileListCipher.Encrypt(fileList, _keys.FileListKey);
@@ -47,7 +47,7 @@ public sealed class RoomKeysTests
     /// Refuses a file list that is too short or was altered.
     /// </summary>
     [Test]
-    public async Task RefusesDamagedFileList()
+    public async Task RefusesDamagedFileListAsync()
     {
         var altered = _fixture.EncryptedFileList.ToArray();
         altered[^1] ^= 1;

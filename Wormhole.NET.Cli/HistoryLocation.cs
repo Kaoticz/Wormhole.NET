@@ -5,8 +5,8 @@ namespace Wormhole.Cli;
 /// </summary>
 internal static class HistoryLocation
 {
-    private const string DirectoryName = "wormhole-net";
-    private const string FileName = "history.json";
+    private const string _directoryName = "wormhole-net";
+    private const string _fileName = "history.json";
 
     /// <summary>
     /// Finds the path of the history file.
@@ -19,8 +19,8 @@ internal static class HistoryLocation
                     Environment.GetEnvironmentVariable("XDG_STATE_HOME"),
                     Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))
                 : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
-            DirectoryName,
-            FileName);
+            _directoryName,
+            _fileName);
 
     /// <summary>
     /// Finds the state folder as described by the XDG specification, which ignores relative paths.

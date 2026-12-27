@@ -28,7 +28,7 @@ public sealed class UploadHistoryTests : IDisposable
     /// Saves, replaces, finds, lists and removes rooms, also from another instance.
     /// </summary>
     [Test]
-    public async Task KeepsRooms()
+    public async Task KeepsRoomsAsync()
     {
         var first = TestData.CreateRoom("first");
         var second = TestData.CreateRoom("second") with { CreatedAt = first.CreatedAt.AddMinutes(1) };
@@ -54,7 +54,7 @@ public sealed class UploadHistoryTests : IDisposable
     /// Creates nothing until a room is saved.
     /// </summary>
     [Test]
-    public async Task ReadingCreatesNothing()
+    public async Task ReadingCreatesNothingAsync()
     {
         await Assert.That(await _history.ListAsync()).IsEmpty();
         await _history.RemoveAsync("first");
@@ -66,7 +66,7 @@ public sealed class UploadHistoryTests : IDisposable
     /// Forgets the secrets of expired rooms when the history is read.
     /// </summary>
     [Test]
-    public async Task ExpiredRoomsAreRemoved()
+    public async Task ExpiredRoomsAreRemovedAsync()
     {
         var room = TestData.CreateRoom("first") with { ExpiresAt = DateTimeOffset.UtcNow.AddMilliseconds(300) };
         await _history.SaveAsync(room);
@@ -81,7 +81,7 @@ public sealed class UploadHistoryTests : IDisposable
     /// Lets only the owner read the file and its folder.
     /// </summary>
     [Test]
-    public async Task OnlyOwnerCanReadFile()
+    public async Task OnlyOwnerCanReadFileAsync()
     {
         await _history.SaveAsync(TestData.CreateRoom("first"));
 
@@ -97,7 +97,7 @@ public sealed class UploadHistoryTests : IDisposable
     /// Loses no room when several are saved at once.
     /// </summary>
     [Test]
-    public async Task ConcurrentSavesAreKept()
+    public async Task ConcurrentSavesAreKeptAsync()
     {
         var saves = Enumerable
             .Range(0, 20)
@@ -116,7 +116,7 @@ public sealed class UploadHistoryTests : IDisposable
     [Arguments("null")]
     [Arguments("[{}]")]
     [Arguments("[{\"link\":\"nope\",\"writerToken\":\"\",\"createdAt\":\"2026-01-01\",\"expiresAt\":\"2026-01-01\",\"downloadLimit\":1,\"files\":[]}]")]
-    public async Task DamagedFileIsReported(string contents)
+    public async Task DamagedFileIsReportedAsync(string contents)
     {
         _directory.WriteFile("state/history.json", System.Text.Encoding.UTF8.GetBytes(contents));
 

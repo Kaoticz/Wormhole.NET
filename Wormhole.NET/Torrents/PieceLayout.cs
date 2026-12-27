@@ -7,9 +7,9 @@ namespace Wormhole.Torrents;
 /// <param name="PieceLength">The size in bytes of every piece but the last, which may be smaller.</param>
 internal sealed record PieceLayout(long TotalLength, int PieceLength)
 {
-    private const int PieceLengthUnit = 16 * 1024;
-    private const long PreferredPieceLength = 5_000_000;
-    private const double BytesPerKibibyte = 1024;
+    private const int _pieceLengthUnit = 16 * 1024;
+    private const long _preferredPieceLength = 5_000_000;
+    private const double _bytesPerKibibyte = 1024;
 
     /// <summary>
     /// Gets the number of pieces.
@@ -31,11 +31,11 @@ internal sealed record PieceLayout(long TotalLength, int PieceLength)
     /// <exception cref="OverflowException">Thrown when the size is too large to represent.</exception>
     internal static PieceLayout Create(long totalLength)
     {
-        var kibibytes = Math.Max(1, totalLength / BytesPerKibibyte);
+        var kibibytes = Math.Max(1, totalLength / _bytesPerKibibyte);
         var powerOfTwo = 1L << (int)(Math.Log2(kibibytes) + 0.5);
-        var preferred = (Math.Min(PreferredPieceLength, totalLength) + PieceLengthUnit - 1) / PieceLengthUnit * PieceLengthUnit;
+        var preferred = (Math.Min(_preferredPieceLength, totalLength) + _pieceLengthUnit - 1) / _pieceLengthUnit * _pieceLengthUnit;
 
-        return new PieceLayout(totalLength, checked((int)Math.Max(Math.Max(PieceLengthUnit, powerOfTwo), preferred)));
+        return new PieceLayout(totalLength, checked((int)Math.Max(Math.Max(_pieceLengthUnit, powerOfTwo), preferred)));
     }
 
     /// <summary>

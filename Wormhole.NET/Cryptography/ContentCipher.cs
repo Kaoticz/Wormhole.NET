@@ -24,16 +24,16 @@ internal sealed class ContentCipher : IDisposable
     /// </summary>
     internal const int HeaderLength = SaltLength + sizeof(uint) + 1;
 
-    private const int TagLength = 16;
-    private const int NonceLength = 12;
+    private const int _tagLength = 16;
+    private const int _nonceLength = 12;
 
     // The authentication tag and the padding delimiter.
-    private const int RecordOverhead = TagLength + 1;
-    private const byte MiddleRecordDelimiter = 1;
-    private const byte LastRecordDelimiter = 2;
+    private const int _recordOverhead = _tagLength + 1;
+    private const byte _middleRecordDelimiter = 1;
+    private const byte _lastRecordDelimiter = 2;
 
     private readonly AesGcm _aes;
-    private readonly byte[] _nonceBase = new byte[NonceLength];
+    private readonly byte[] _nonceBase = new byte[_nonceLength];
 
     /// <summary>
     /// Derives the content key and nonce of one file.
@@ -46,7 +46,7 @@ internal sealed class ContentCipher : IDisposable
         HKDF.DeriveKey(HashAlgorithmName.SHA256, secretKey, key, salt, "Content-Encoding: aes128gcm\0"u8);
         HKDF.DeriveKey(HashAlgorithmName.SHA256, secretKey, _nonceBase, salt, "Content-Encoding: nonce\0"u8);
 
-        _aes = new AesGcm(key, TagLength);
+        _aes = new AesGcm(key, _tagLength);
     }
 
     /// <summary>
@@ -62,7 +62,7 @@ internal sealed class ContentCipher : IDisposable
     /// <returns>The size of the encrypted file.</returns>
     /// <exception cref="OverflowException">Thrown when the size is too large to represent.</exception>
     internal static long GetEncryptedSize(long size)
-        => checked(HeaderLength + size + (RecordOverhead * CountRecords(size, RecordSize - RecordOverhead)));
+        => checked(HeaderLength + size + (_recordOverhead * CountRecords(size, RecordSize - _recordOverhead)));
 
     /// <summary>
     /// Calculates how large an encrypted file is once decrypted.
@@ -72,7 +72,7 @@ internal sealed class ContentCipher : IDisposable
     internal static long GetDecryptedSize(long encryptedSize)
     {
         var recordBytes = encryptedSize - HeaderLength;
-        return recordBytes < 0 ? -1 : recordBytes - (RecordOverhead * CountRecords(recordBytes, RecordSize));
+        return recordBytes < 0 ? -1 : recordBytes - (_recordOverhead * CountRecords(recordBytes, RecordSize));
     }
 
     /// <summary>
@@ -95,7 +95,7 @@ internal sealed class ContentCipher : IDisposable
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         using var cipher = new ContentCipher(secretKey, salt);
-        var record = new byte[recordSize - TagLength];
+        var record = new byte[recordSize - _tagLength];
         var encrypted = new byte[recordSize];
         var remaining = length;
 
@@ -103,15 +103,15 @@ internal sealed class ContentCipher : IDisposable
 
         for (var sequence = 0L; remaining > 0; sequence++)
         {
-            var count = (int)Math.Min(remaining, recordSize - RecordOverhead);
+            var count = (int)Math.Min(remaining, recordSize - _recordOverhead);
 
             if (await source.ReadAtLeastAsync(record.AsMemory(0, count), count, false, cancellationToken) != count)
                 throw CreateFileChangedException();
 
             remaining -= count;
-            record[count] = remaining is 0 ? LastRecordDelimiter : MiddleRecordDelimiter;
+            record[count] = remaining is 0 ? _lastRecordDelimiter : _middleRecordDelimiter;
 
-            var encryptedLength = count + RecordOverhead;
+            var encryptedLength = count + _recordOverhead;
             cipher.EncryptRecord(record.AsSpan(0, count + 1), sequence, encrypted.AsSpan(0, encryptedLength));
 
             yield return encrypted.AsMemory(0, encryptedLength);
@@ -150,7 +150,7 @@ internal sealed class ContentCipher : IDisposable
         var keyId = new byte[header[^1]];
         var remaining = encryptedLength - HeaderLength - keyId.Length;
 
-        if (recordSize is <= RecordOverhead or > RecordSize || remaining < 0)
+        if (recordSize is <= _recordOverhead or > RecordSize || remaining < 0)
             throw CreateCorruptException();
 
         await source.ReadExactlyAsync(keyId, cancellationToken);
@@ -158,13 +158,13 @@ internal sealed class ContentCipher : IDisposable
 
         using var cipher = new ContentCipher(secretKey, header.AsSpan(0, SaltLength));
         var encrypted = new byte[recordSize];
-        var record = new byte[recordSize - TagLength];
+        var record = new byte[recordSize - _tagLength];
 
         for (var sequence = 0L; remaining > 0; sequence++)
         {
             var count = (int)Math.Min(remaining, recordSize);
 
-            if (count < RecordOverhead)
+            if (count < _recordOverhead)
                 throw CreateCorruptException();
 
             await source.ReadExactlyAsync(encrypted.AsMemory(0, count), cancellationToken);
@@ -223,9 +223,9 @@ internal sealed class ContentCipher : IDisposable
     /// <param name="destination">Receives the ciphertext followed by its tag.</param>
     private void EncryptRecord(ReadOnlySpan<byte> record, long sequence, Span<byte> destination)
     {
-        Span<byte> nonce = stackalloc byte[NonceLength];
+        Span<byte> nonce = stackalloc byte[_nonceLength];
         WriteNonce(sequence, nonce);
-        _aes.Encrypt(nonce, record, destination[..^TagLength], destination[^TagLength..]);
+        _aes.Encrypt(nonce, record, destination[..^_tagLength], destination[^_tagLength..]);
     }
 
     /// <summary>
@@ -239,13 +239,13 @@ internal sealed class ContentCipher : IDisposable
     /// <exception cref="WormholeException">Thrown when the record is malformed or was altered.</exception>
     private int DecryptRecord(ReadOnlySpan<byte> encrypted, long sequence, bool isLast, Span<byte> destination)
     {
-        Span<byte> nonce = stackalloc byte[NonceLength];
+        Span<byte> nonce = stackalloc byte[_nonceLength];
         WriteNonce(sequence, nonce);
-        var record = destination[..(encrypted.Length - TagLength)];
+        var record = destination[..(encrypted.Length - _tagLength)];
 
         try
         {
-            _aes.Decrypt(nonce, encrypted[..^TagLength], encrypted[^TagLength..], record);
+            _aes.Decrypt(nonce, encrypted[..^_tagLength], encrypted[^_tagLength..], record);
         }
         catch (CryptographicException ex)
         {
@@ -254,7 +254,7 @@ internal sealed class ContentCipher : IDisposable
 
         var length = record.LastIndexOfAnyExcept((byte)0);
 
-        return length >= 0 && record[length] == (isLast ? LastRecordDelimiter : MiddleRecordDelimiter)
+        return length >= 0 && record[length] == (isLast ? _lastRecordDelimiter : _middleRecordDelimiter)
             ? length
             : throw CreateCorruptException();
     }

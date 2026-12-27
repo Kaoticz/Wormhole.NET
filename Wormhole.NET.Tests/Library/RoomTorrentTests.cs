@@ -13,7 +13,7 @@ public sealed class RoomTorrentTests
     /// Reads the text of a torrent recorded from the website, with its piece hashes replaced.
     /// </summary>
     [Test]
-    public async Task ReadsWebsiteTorrent()
+    public async Task ReadsWebsiteTorrentAsync()
     {
         var data = Encoding.ASCII.GetBytes(
             "d8:announce28:wss://wormhole.app/websocket13:announce-listll28:wss://wormhole.app/websocketee"
@@ -37,7 +37,7 @@ public sealed class RoomTorrentTests
     [Arguments("a.txt")]
     [Arguments("folder/a.txt")]
     [Arguments("a.txt,folder/ação 😀.txt")]
-    public async Task TorrentSurvivesRoundTrip(string paths)
+    public async Task TorrentSurvivesRoundTripAsync(string paths)
     {
         var files = paths
             .Split(',')
@@ -72,14 +72,14 @@ public sealed class RoomTorrentTests
     [Arguments("d4:infod6:lengthi50e4:name1:a12:piece lengthi0e6:pieces20:aaaaaaaaaaaaaaaaaaaaee")]
     [Arguments("d4:infod6:lengthi50e4:name1:a12:piece lengthi16384e6:pieces5:aaaaaee")]
     [Arguments("d4:infod6:lengthi9223372036854775807e4:name1:a12:piece lengthi16384e6:pieces5:aaaaaee")]
-    public async Task RefusesMalformedTorrent(string data)
+    public async Task RefusesMalformedTorrentAsync(string data)
         => await Assert.That(() => RoomTorrent.Read(Encoding.ASCII.GetBytes(data))).Throws<WormholeProtocolException>();
 
     /// <summary>
     /// Refuses data nested deeply enough to overflow the stack.
     /// </summary>
     [Test]
-    public async Task RefusesDeepNesting()
+    public async Task RefusesDeepNestingAsync()
         => await Assert.That(() => RoomTorrent.Read(Encoding.ASCII.GetBytes("d1:a" + new string('l', 1_000_000)))).Throws<WormholeProtocolException>();
 
     /// <summary>
@@ -96,7 +96,7 @@ public sealed class RoomTorrentTests
     [Arguments(5_013_505, 5_013_504, 2)]
     [Arguments(5_500_000_000, 5_013_504, 1_098)]
     [Arguments(10_000_000_000, 8_388_608, 1_193)]
-    public async Task PicksWebsiteLayout(long totalLength, int pieceLength, int pieceCount)
+    public async Task PicksWebsiteLayoutAsync(long totalLength, int pieceLength, int pieceCount)
     {
         var layout = PieceLayout.Create(totalLength);
 

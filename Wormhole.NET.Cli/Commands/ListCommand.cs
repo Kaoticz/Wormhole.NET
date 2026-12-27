@@ -10,7 +10,7 @@ namespace Wormhole.Cli.Commands;
 /// </summary>
 internal static class ListCommand
 {
-    private const int CheckConcurrency = 5;
+    private const int _checkConcurrency = 5;
 
     /// <summary>
     /// Creates the command.
@@ -88,7 +88,7 @@ internal static class ListCommand
         CancellationToken cancellationToken)
     {
         var exists = new bool[rooms.Count];
-        var options = new ParallelOptions { MaxDegreeOfParallelism = CheckConcurrency, CancellationToken = cancellationToken };
+        var options = new ParallelOptions { MaxDegreeOfParallelism = _checkConcurrency, CancellationToken = cancellationToken };
 
         await Parallel.ForAsync(0, rooms.Count, options, async (index, checkToken) =>
             exists[index] = await client.ExistsAsync(rooms[index].Link, checkToken));

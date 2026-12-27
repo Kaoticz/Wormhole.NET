@@ -32,7 +32,7 @@ public sealed class CliTests : IDisposable
     /// Prints only the share link to the standard output, and remembers the room.
     /// </summary>
     [Test]
-    public async Task UploadPrintsLinkAndSavesRoom()
+    public async Task UploadPrintsLinkAndSavesRoomAsync()
     {
         var file = _directory.WriteFile("a.txt", [1]);
         _directory.WriteFile("folder/b.txt", [2]);
@@ -51,7 +51,7 @@ public sealed class CliTests : IDisposable
     /// Leaves no trace of the room when asked to.
     /// </summary>
     [Test]
-    public async Task UploadWithoutHistorySavesNothing()
+    public async Task UploadWithoutHistorySavesNothingAsync()
     {
         await Assert.That(await RunAsync("upload", _directory.WriteFile("a.txt", [1]), "--no-history")).IsEqualTo(0);
         await Assert.That(_directory.ListFiles().SequenceEqual(["a.txt"])).IsTrue();
@@ -61,7 +61,7 @@ public sealed class CliTests : IDisposable
     /// Still prints the share link when the history cannot be used.
     /// </summary>
     [Test]
-    public async Task UploadSurvivesDamagedHistory()
+    public async Task UploadSurvivesDamagedHistoryAsync()
     {
         _directory.WriteFile("history.json", [1]);
 
@@ -74,7 +74,7 @@ public sealed class CliTests : IDisposable
     /// Lists the rooms that still exist, or all of them, without printing share links.
     /// </summary>
     [Test]
-    public async Task ListShowsRooms()
+    public async Task ListShowsRoomsAsync()
     {
         await _history.SaveAsync(_client.Room);
 
@@ -97,7 +97,7 @@ public sealed class CliTests : IDisposable
     /// Recovers a share link while the room exists.
     /// </summary>
     [Test]
-    public async Task LinkRecoversShareLink()
+    public async Task LinkRecoversShareLinkAsync()
     {
         await _history.SaveAsync(_client.Room);
 
@@ -112,7 +112,7 @@ public sealed class CliTests : IDisposable
     /// Shows a room, replacing characters that could control the terminal.
     /// </summary>
     [Test]
-    public async Task InfoShowsFilesSafely()
+    public async Task InfoShowsFilesSafelyAsync()
     {
         _client.Room = _client.Room with { Files = [new WormholeRoomFile("[red]a\u001b[2J\u202Etxt.exe", 1_500_000)] };
         _client.RemainingDownloads = 98;
@@ -127,7 +127,7 @@ public sealed class CliTests : IDisposable
     /// Changes the expiry of an owned room and remembers it.
     /// </summary>
     [Test]
-    public async Task ExpireChangesOwnedRoom()
+    public async Task ExpireChangesOwnedRoomAsync()
     {
         await _history.SaveAsync(_client.Room);
 
@@ -145,7 +145,7 @@ public sealed class CliTests : IDisposable
     [Test]
     [Arguments("--downloads", "1")]
     [Arguments("--expires", "1h")]
-    public async Task ExpireConfirmsBeforeEndingRoom(string option, string value)
+    public async Task ExpireConfirmsBeforeEndingRoomAsync(string option, string value)
     {
         _client.RemainingDownloads = 98;
         _client.Room = _client.Room with { CreatedAt = DateTimeOffset.UtcNow.AddHours(-3) };
@@ -170,7 +170,7 @@ public sealed class CliTests : IDisposable
     [Arguments("*.pdf", "b.pdf")]
     [Arguments("c.*", "photos/c.jpg")]
     [Arguments("photos/* a.txt", "a.txt photos/c.jpg")]
-    public async Task DownloadSelectsFiles(string patterns, string expected)
+    public async Task DownloadSelectsFilesAsync(string patterns, string expected)
     {
         _client.Room = _client.Room with
         {
@@ -193,7 +193,7 @@ public sealed class CliTests : IDisposable
     /// Deletes only after a confirmation.
     /// </summary>
     [Test]
-    public async Task DeleteNeedsConfirmation()
+    public async Task DeleteNeedsConfirmationAsync()
     {
         await _history.SaveAsync(_client.Room);
 
@@ -211,7 +211,7 @@ public sealed class CliTests : IDisposable
     /// Forgets one room after a confirmation, without contacting Wormhole.
     /// </summary>
     [Test]
-    public async Task ForgetRemovesOneRoom()
+    public async Task ForgetRemovesOneRoomAsync()
     {
         await _history.SaveAsync(_client.Room);
         await _history.SaveAsync(TestData.CreateRoom("other"));
@@ -230,7 +230,7 @@ public sealed class CliTests : IDisposable
     /// Forgets every room, and accepts a history that is already empty.
     /// </summary>
     [Test]
-    public async Task ForgetAllEmptiesHistory()
+    public async Task ForgetAllEmptiesHistoryAsync()
     {
         await _history.SaveAsync(_client.Room);
         await _history.SaveAsync(TestData.CreateRoom("other"));
@@ -258,7 +258,7 @@ public sealed class CliTests : IDisposable
     [Arguments("download Ab3", "localPath")]
     [Arguments("delete Ab3 --yes", "deleted")]
     [Arguments("forget Ab3 --yes", "forgotten")]
-    public async Task CommandsWriteJson(string arguments, string property)
+    public async Task CommandsWriteJsonAsync(string arguments, string property)
     {
         await _history.SaveAsync(_client.Room);
         var file = _directory.WriteFile("a.txt", [1]);
@@ -295,7 +295,7 @@ public sealed class CliTests : IDisposable
     [Arguments("info https://example.com/Ab3#AAECAwQFBgcICQoLDA0ODw")]
     [Arguments("info https://wormhole.app/Ab3")]
     [Arguments("info https://wormhole.app/Ab3#AAECAwQFBgcICQoLDA0ODw extra#AAECAwQFBgcICQoLDA0ODw")]
-    public async Task InvalidArgumentsReturn2(string arguments)
+    public async Task InvalidArgumentsReturn2Async(string arguments)
     {
         await _history.SaveAsync(_client.Room);
         Directory.CreateDirectory(_directory.GetPath("empty"));
@@ -316,7 +316,7 @@ public sealed class CliTests : IDisposable
     /// Returns 2 when no file matches.
     /// </summary>
     [Test]
-    public async Task DownloadWithoutMatchReturns2()
+    public async Task DownloadWithoutMatchReturns2Async()
         => await Assert.That(await RunAsync("download", _client.Room.Link.ToString(), "--file", "*.zip")).IsEqualTo(2);
 
     /// <summary>
@@ -328,14 +328,14 @@ public sealed class CliTests : IDisposable
     [Arguments("link Ab3")]
     [Arguments("forget Ab3 --yes")]
     [Arguments("expire https://wormhole.app/Ab3#AAECAwQFBgcICQoLDA0ODw --downloads 5")]
-    public async Task UnknownOwnedRoomReturns4(string arguments)
+    public async Task UnknownOwnedRoomReturns4Async(string arguments)
         => await Assert.That(await RunAsync(arguments.Split(' '))).IsEqualTo(4);
 
     /// <summary>
     /// Turns each failure into its exit code.
     /// </summary>
     [Test]
-    public async Task FailuresHaveTheirExitCode()
+    public async Task FailuresHaveTheirExitCodeAsync()
     {
         var failures = new (Exception Exception, int ExitCode)[]
         {
@@ -362,7 +362,7 @@ public sealed class CliTests : IDisposable
     /// Ignores a relative <c>XDG_STATE_HOME</c>, as its specification says.
     /// </summary>
     [Test]
-    public async Task StateDirectoryFollowsXdg()
+    public async Task StateDirectoryFollowsXdgAsync()
     {
         var fallback = Path.Join("/home/me", ".local", "state");
 

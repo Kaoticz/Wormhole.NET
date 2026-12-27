@@ -13,6 +13,7 @@ This file describes the stack, conventions and code standards for AI agents work
 - **Library dependency:** `BouncyCastle.Cryptography`, only for the AES-GCM step with a 16-byte IV that .NET's `AesGcm` rejects. Use the built-in cryptography for everything else.
 - **CLI dependencies:** `System.CommandLine` for parsing, `Spectre.Console` for progress and tables.
 - **Testing:** TUnit on Microsoft.Testing.Platform (MTP). `global.json` opts `dotnet test` into MTP.
+- **Code style:** `.editorconfig` holds the style and naming rules, and `EnforceCodeStyleInBuild` checks them in every build. Release builds treat all warnings as errors; Debug builds only report them, except for `CS1591` and nullable warnings, which are errors in both. Fix the code instead of lowering a severity or suppressing a diagnostic.
 - **Docs:** `GenerateDocumentationFile` is on, and `CS1591` (missing XML doc comment) is promoted to a build error; see Documentation Comments below.
 
 New NuGet packages need the user's go-ahead first.
@@ -216,6 +217,25 @@ internal sealed record CreateRoomResponse { ... }
 
 // Bad: too generic for a library's public API
 public sealed record ShareLink { ... }
+```
+
+### Member Names
+
+- A `private` constant is named in `_camelCase`, like any other private field. Constants with a wider modifier use `PascalCase`.
+- An `async` method ends in `Async`, test methods included.
+
+```csharp
+// Good
+private const int _uploadConcurrency = 5;
+
+[Test]
+public async Task GoneRoomsAreReportedAsync() { ... }
+
+// Bad
+private const int UploadConcurrency = 5;
+
+[Test]
+public async Task GoneRoomsAreReported() { ... }
 ```
 
 ### Sealed Classes and Records
@@ -484,8 +504,10 @@ await using (var something = new Something())
 Run from the repo root:
 
 ```bash
-dotnet build Wormhole.NET.sln --nologo -v q && dotnet test Wormhole.NET.sln
+dotnet build Wormhole.NET.sln --nologo -v q && dotnet build Wormhole.NET.sln -c Release --nologo -v q && dotnet test Wormhole.NET.sln
 ```
+
+The Release build is the one that enforces the code style. An incremental build can hide warnings of files that did not change, so add `--no-incremental` when in doubt.
 
 Fix any error returned, even if unrelated to the task at hand (a missing XML doc comment included, since it's a build error here, not a style nit). Also confirm `git status` shows no stray downloads, history files or test reports.
 

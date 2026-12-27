@@ -9,8 +9,8 @@ namespace Wormhole;
 /// </summary>
 public sealed class WormholeUploadHistory : IWormholeUploadHistory
 {
-    private const UnixFileMode OwnerFileMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
-    private const UnixFileMode OwnerDirectoryMode = OwnerFileMode | UnixFileMode.UserExecute;
+    private const UnixFileMode _ownerFileMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+    private const UnixFileMode _ownerDirectoryMode = _ownerFileMode | UnixFileMode.UserExecute;
 
     private static readonly TimeSpan _lockRetryDelay = TimeSpan.FromMilliseconds(50);
     private static readonly TimeSpan _lockTimeout = TimeSpan.FromSeconds(10);
@@ -105,7 +105,7 @@ public sealed class WormholeUploadHistory : IWormholeUploadHistory
         if (OperatingSystem.IsWindows())
             Directory.CreateDirectory(_directory);
         else
-            Directory.CreateDirectory(_directory, OwnerDirectoryMode);
+            Directory.CreateDirectory(_directory, _ownerDirectoryMode);
     }
 
     /// <summary>
@@ -199,7 +199,7 @@ public sealed class WormholeUploadHistory : IWormholeUploadHistory
         };
 
         if (!OperatingSystem.IsWindows())
-            options.UnixCreateMode = OwnerFileMode;
+            options.UnixCreateMode = _ownerFileMode;
 
         return options;
     }

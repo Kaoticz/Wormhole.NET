@@ -15,9 +15,9 @@ namespace Wormhole.Protocol;
 /// <param name="retryPolicy">Repeats the requests that are safe to repeat.</param>
 internal sealed class WormholeApi(HttpClient httpClient, RetryPolicy retryPolicy)
 {
-    private const string RoomsUrl = "https://wormhole.app/api/room";
-    private const string AuthorizationScheme = "Bearer";
-    private const string AuthorizationVersion = "sync-v1";
+    private const string _roomsUrl = "https://wormhole.app/api/room";
+    private const string _authorizationScheme = "Bearer";
+    private const string _authorizationVersion = "sync-v1";
 
     private readonly HttpClient _httpClient = httpClient;
     private readonly RetryPolicy _retryPolicy = retryPolicy;
@@ -314,10 +314,10 @@ internal sealed class WormholeApi(HttpClient httpClient, RetryPolicy retryPolicy
 
         async Task<T> SendOnceAsync(CancellationToken attemptToken)
         {
-            using var request = new HttpRequestMessage(method, roomId.Length is 0 ? RoomsUrl : $"{RoomsUrl}/{roomId}{path}");
+            using var request = new HttpRequestMessage(method, roomId.Length is 0 ? _roomsUrl : $"{_roomsUrl}/{roomId}{path}");
 
             if (token is not null)
-                request.Headers.Authorization = new AuthenticationHeaderValue(AuthorizationScheme, $"{AuthorizationVersion} {token}");
+                request.Headers.Authorization = new AuthenticationHeaderValue(_authorizationScheme, $"{_authorizationVersion} {token}");
 
             if (content is not null)
             {

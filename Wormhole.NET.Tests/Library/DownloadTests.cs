@@ -20,7 +20,7 @@ public sealed class DownloadTests : IDisposable
     /// Downloads files around the record boundary, and files that span pieces, byte for byte.
     /// </summary>
     [Test]
-    public async Task DownloadsEveryFile()
+    public async Task DownloadsEveryFileAsync()
     {
         var sizes = new[] { 0, 1, 65_518, 65_519, 65_520, 6_000_000, 10, 5_100_000 };
         var files = sizes
@@ -51,14 +51,14 @@ public sealed class DownloadTests : IDisposable
     /// Downloads only the chosen files, reading only the pieces that hold them.
     /// </summary>
     [Test]
-    public async Task DownloadsChosenFiles()
+    public async Task DownloadsChosenFilesAsync()
     {
         var (link, room) = await _wormhole.AddRoomAsync(
             ("a.txt", TestData.CreateBytes(10)),
             ("big.bin", TestData.CreateBytes(11_000_000)),
             ("b.txt", TestData.CreateBytes(20)));
 
-        var saved = await _wormhole.Client.DownloadAsync(link, _directory.FullPath, x => x.Path.EndsWith(".txt"));
+        var saved = await _wormhole.Client.DownloadAsync(link, _directory.FullPath, x => x.Path.EndsWith(".txt", StringComparison.Ordinal));
 
         await Assert.That(saved.Select(x => x.File.Path).SequenceEqual(["a.txt", "b.txt"])).IsTrue();
         await Assert.That(await File.ReadAllBytesAsync(_directory.GetPath("b.txt"))).IsEquivalentTo(TestData.CreateBytes(20));
@@ -70,7 +70,7 @@ public sealed class DownloadTests : IDisposable
     /// Uses no download when the filter selects nothing.
     /// </summary>
     [Test]
-    public async Task DownloadsNothingWithoutUsingDownload()
+    public async Task DownloadsNothingWithoutUsingDownloadAsync()
     {
         var (link, room) = await _wormhole.AddRoomAsync(("a.txt", TestData.CreateBytes(10)));
 
@@ -82,7 +82,7 @@ public sealed class DownloadTests : IDisposable
     /// Keeps existing files unless told otherwise, and finds them before using a download.
     /// </summary>
     [Test]
-    public async Task ExistingFilesNeedOverwrite()
+    public async Task ExistingFilesNeedOverwriteAsync()
     {
         var (link, room) = await _wormhole.AddRoomAsync(("a.txt", TestData.CreateBytes(10)));
         var path = _directory.WriteFile("a.txt", [1]);
@@ -100,7 +100,7 @@ public sealed class DownloadTests : IDisposable
     /// Gives a number to repeated names, which the website accepts.
     /// </summary>
     [Test]
-    public async Task RepeatedNamesAreNumbered()
+    public async Task RepeatedNamesAreNumberedAsync()
     {
         var (link, _) = await _wormhole.AddRoomAsync(("a.txt", [1]), ("a.txt", [2]), ("a.txt", [3]));
 
@@ -123,7 +123,7 @@ public sealed class DownloadTests : IDisposable
     [Arguments("..")]
     [Arguments("a\0.txt")]
     [Arguments(" ")]
-    public async Task UnsafeNamesAreRefused(string path)
+    public async Task UnsafeNamesAreRefusedAsync(string path)
     {
         var (link, room) = await _wormhole.AddRoomAsync((path, [1]), ("b.txt", [2]));
         var destination = _directory.GetPath("destination");
@@ -137,7 +137,7 @@ public sealed class DownloadTests : IDisposable
     /// Leaves nothing behind when the contents were altered.
     /// </summary>
     [Test]
-    public async Task DamagedContentsLeaveNoFile()
+    public async Task DamagedContentsLeaveNoFileAsync()
     {
         var (link, room) = await _wormhole.AddRoomAsync(("a.txt", TestData.CreateBytes(200_000)));
         room.Pieces[0][150_000] ^= 1;
@@ -150,7 +150,7 @@ public sealed class DownloadTests : IDisposable
     /// Continues where a broken connection stopped, without asking for another authorization.
     /// </summary>
     [Test]
-    public async Task BrokenConnectionIsResumed()
+    public async Task BrokenConnectionIsResumedAsync()
     {
         var data = TestData.CreateBytes(300_000);
         var (link, room) = await _wormhole.AddRoomAsync(("a.bin", data));
@@ -170,7 +170,7 @@ public sealed class DownloadTests : IDisposable
     /// Never repeats the authorization, since it may have used up a download even when it failed.
     /// </summary>
     [Test]
-    public async Task AuthorizationIsNotRepeated()
+    public async Task AuthorizationIsNotRepeatedAsync()
     {
         var (link, _) = await _wormhole.AddRoomAsync(("a.txt", [1]));
         _wormhole.Intercept = x => x.Contains("auth-download") ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) : null;
@@ -183,7 +183,7 @@ public sealed class DownloadTests : IDisposable
     /// Reports an authorization that ended, instead of silently using another download.
     /// </summary>
     [Test]
-    public async Task EndedAuthorizationIsReported()
+    public async Task EndedAuthorizationIsReportedAsync()
     {
         var (link, _) = await _wormhole.AddRoomAsync(("a.txt", [1]));
         _wormhole.Intercept = x => x.Contains("/file/") ? new HttpResponseMessage(HttpStatusCode.Unauthorized) : null;
@@ -199,7 +199,7 @@ public sealed class DownloadTests : IDisposable
     [Test]
     [Arguments("uploading")]
     [Arguments("upload-failed")]
-    public async Task UnfinishedRoomIsNotReady(string cloudState)
+    public async Task UnfinishedRoomIsNotReadyAsync(string cloudState)
     {
         var (link, room) = await _wormhole.AddRoomAsync(("a.txt", [1]));
         room.CloudState = cloudState;
@@ -211,7 +211,7 @@ public sealed class DownloadTests : IDisposable
     /// Stops when cancelled, leaving no partial file.
     /// </summary>
     [Test]
-    public async Task CancellationLeavesNoPartialFile()
+    public async Task CancellationLeavesNoPartialFileAsync()
     {
         var (link, _) = await _wormhole.AddRoomAsync(("a.bin", TestData.CreateBytes(300_000)));
         using var source = new CancellationTokenSource();

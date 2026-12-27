@@ -14,9 +14,9 @@ namespace Wormhole.Tests.Library;
 /// </summary>
 internal sealed class FakeWormhole : HttpMessageHandler
 {
-    private const string UploadHost = "upload.example";
-    private const string DownloadHost = "download.example";
-    private const string DownloadToken = "download-token";
+    private const string _uploadHost = "upload.example";
+    private const string _downloadHost = "download.example";
+    private const string _downloadToken = "download-token";
 
     private readonly Lock _lock = new();
     private readonly List<string> _requests = [];
@@ -143,8 +143,8 @@ internal sealed class FakeWormhole : HttpMessageHandler
             return uri.Host switch
             {
                 "wormhole.app" => AnswerApi(request, uri.AbsolutePath, body),
-                UploadHost => StorePiece(request, body),
-                DownloadHost => ReadPiece(request, uri.AbsolutePath),
+                _uploadHost => StorePiece(request, body),
+                _downloadHost => ReadPiece(request, uri.AbsolutePath),
                 _ => new HttpResponseMessage(HttpStatusCode.BadGateway)
             };
         }
@@ -211,13 +211,13 @@ internal sealed class FakeWormhole : HttpMessageHandler
                 return Json("{}");
             case "POST b2/auth-upload" when room.CloudState is "not-started" or "uploading":
                 room.CloudState = "uploading";
-                return Json($$"""[{"uploadUrl":"https://{{UploadHost}}/{{Guid.NewGuid()}}","authorizationToken":"upload-token"}]""");
+                return Json($$"""[{"uploadUrl":"https://{{_uploadHost}}/{{Guid.NewGuid()}}","authorizationToken":"upload-token"}]""");
             case "POST b2/finish-upload" when room.CloudState is "uploading":
                 room.CloudState = "uploaded";
                 return Json("{}");
             case "POST b2/auth-download" when room.CloudState is "uploaded":
                 room.UsedDownloads++;
-                return Json($$"""{"downloadUrl":"https://{{DownloadHost}}","authorizationToken":"{{DownloadToken}}"}""");
+                return Json($$"""{"downloadUrl":"https://{{_downloadHost}}","authorizationToken":"{{_downloadToken}}"}""");
             default:
                 return new HttpResponseMessage(HttpStatusCode.BadRequest);
         }
@@ -301,7 +301,7 @@ internal sealed class FakeWormhole : HttpMessageHandler
     {
         var parts = path.Split('/');
 
-        if (request.Headers.GetValues("Authorization").Single() != DownloadToken)
+        if (request.Headers.GetValues("Authorization").Single() != _downloadToken)
             return new HttpResponseMessage(HttpStatusCode.Unauthorized);
 
         if (!Rooms.TryGetValue(parts[^2], out var room) || !room.Pieces.TryGetValue(int.Parse(parts[^1]), out var piece))
