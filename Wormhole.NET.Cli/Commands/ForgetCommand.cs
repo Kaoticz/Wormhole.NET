@@ -20,7 +20,7 @@ internal static class ForgetCommand
         var all = new Option<bool>("--all") { Description = "Forget every room in the upload history." };
         var yes = CommonOptions.CreateYes();
         var json = CommonOptions.CreateJson();
-        var command = new Command("forget", "Remove rooms from the upload history. The rooms stay on Wormhole until they expire.") { room, all, yes, json };
+        var command = new Command("forget", "Remove rooms from the upload history. By default, the rooms stay on Wormhole until they expire.") { room, all, yes, json };
 
         command.Validators.Add(x =>
         {

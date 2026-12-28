@@ -18,7 +18,7 @@ internal static class DeleteCommand
         var room = CommonOptions.CreateRoom();
         var yes = CommonOptions.CreateYes();
         var json = CommonOptions.CreateJson();
-        var command = new Command("delete", "Delete a room for everyone. Any valid share link is enough.") { room, yes, json };
+        var command = new Command("delete", "Delete a room for everyone. Provide any valid share link.") { room, yes, json };
 
         command.SetAction((x, cancellationToken) => RunAsync(
             services,

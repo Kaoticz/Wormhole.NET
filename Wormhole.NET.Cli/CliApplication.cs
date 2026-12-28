@@ -19,7 +19,7 @@ internal static class CliApplication
     /// <returns>The exit code.</returns>
     internal static async Task<int> RunAsync(IReadOnlyList<string> args, CliServices services, CancellationToken cancellationToken = default)
     {
-        var root = new RootCommand("Share files through wormhole.app, encrypted end to end. This is an unofficial client.")
+        var root = new RootCommand("Share files through wormhole.app, encrypted end to end.")
         {
             UploadCommand.Create(services),
             ListCommand.Create(services),
